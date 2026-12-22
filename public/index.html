@@ -23,27 +23,16 @@
   <header class="glass bar-in">
     <div class="bar-row">
       <a class="brand" href="#top" aria-label="NB Equipment home"><img src="images/logo-red.png" alt="NB Equipment" width="81" height="40"></a>
-      <nav class="links" aria-label="Main">
-        <a class="navl" href="#machines">Machines</a>
-        <a class="navl" href="#news">News</a>
-        <a class="navl" href="#customers">Customers</a>
-        <a class="navl" href="#people">Our team</a>
-      </nav>
-      <a class="navl phone navphone" href="tel:+441173828922">0117 382 8922</a>
+      <nav class="links" id="links" aria-label="Main"></nav>
+      <a class="navl phone navphone" data-phone></a>
       <button class="cta" type="button" data-enquire>Enquire</button>
       <button class="burger navl" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
-    <nav class="menu swap" id="menu" aria-label="Menu" hidden>
-      <a class="navl" href="#machines">Machines</a>
-      <a class="navl" href="#news">News</a>
-      <a class="navl" href="#customers">Customers</a>
-      <a class="navl" href="#people">Our team</a>
-      <a class="navl" href="tel:+441173828922">Call 0117 382 8922</a>
-    </nav>
+    <nav class="menu swap" id="menu" aria-label="Menu" hidden></nav>
   </header>
 </div>
 
-<!-- Home page. The lists inside it are filled from js/content.js. -->
+<!-- Home page. Its text and lists are filled in by js/site.js from the published content. -->
 <main id="home">
   <section class="hero dark">
     <img class="heroimg" src="images/hero-mandrels.jpg" alt="Two black carbon fibre printing mandrels">
@@ -51,12 +40,12 @@
     <div class="hero-shade"></div>
     <div class="hero-in">
       <div class="hero-copy">
-        <h1>The right machine for your packaging.</h1>
-        <p>We supply UK companies with machines that make, print and pack. You deal directly with our family team in Bristol.</p>
+        <h1 data-text="home.heroTitle"></h1>
+        <p data-text="home.heroText"></p>
       </div>
       <div class="gap"></div>
       <div class="glass smoke finder" data-glass>
-        <h2>What do you need to do?</h2>
+        <h2 data-text="home.finderTitle"></h2>
         <div class="chips" id="needs"></div>
         <div id="matched" aria-live="polite"></div>
       </div>
@@ -66,8 +55,8 @@
   <section id="machines" class="band white">
     <div class="wrap split">
       <div>
-        <h2 class="h2">Machines we supply</h2>
-        <p class="lede">Seven ranges from specialist European manufacturers, plus the sleeve storage we design and build ourselves.</p>
+        <h2 class="h2" data-text="home.machinesTitle"></h2>
+        <p class="lede" data-text="home.machinesText"></p>
         <div class="rows" id="rows"></div>
       </div>
       <div class="preview" id="preview">
@@ -80,7 +69,7 @@
   <section id="news" class="band">
     <div class="wrap">
       <div class="news-head">
-        <h2 class="h2">Latest news</h2>
+        <h2 class="h2" data-text="home.newsTitle"></h2>
         <a class="more" href="#/news">All news <svg width="18" height="18" aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <div class="news-grid">
@@ -95,7 +84,7 @@
     <div class="customers-shade"></div>
     <div class="wrap customers-in">
       <div class="glass smoke quote" data-glass>
-        <h2>What our customers say</h2>
+        <h2 data-text="home.customersTitle"></h2>
         <div id="quote" aria-live="polite"></div>
       </div>
       <div class="logos" id="logos"></div>
@@ -103,14 +92,12 @@
   </section>
 
   <section id="people" class="band white">
-    <div class="wrap people">
+    <div class="wrap people" id="team">
       <div class="people-copy">
-        <h2 class="h2">You deal with Neil or Chris</h2>
-        <p>Neil founded NB Equipment in Bristol in 2001 and Chris joined the family business in 2011. Tell them what you need to make or pack, and they will recommend a machine, quote for it and stay involved after it is installed.</p>
+        <h2 class="h2" data-text="home.teamTitle"></h2>
+        <p data-text="home.teamText"></p>
         <button class="cta" type="button" data-enquire>Send an enquiry</button>
       </div>
-      <div class="card"><div class="zoom r28"><img src="images/neil-bacon.jpg" alt="Neil Bacon" style="object-position: 50% 20%" loading="lazy"></div><div><div class="person">Neil Bacon</div><div class="muted">Owner</div></div></div>
-      <div class="card"><div class="zoom r28"><img src="images/chris-bacon.jpg" alt="Chris Bacon" style="object-position: 50% 25%" loading="lazy"></div><div><div class="person">Chris Bacon</div><div class="muted">Sales Director</div></div></div>
     </div>
   </section>
 </main>
@@ -121,15 +108,12 @@
 <footer class="dark foot">
   <div class="wrap foot-in">
     <div class="foot-top">
-      <h2>Tell us what you need to package.</h2>
-      <div class="foot-act"><button class="cta inv" type="button" data-enquire>Send an enquiry</button><a class="foot-tel" href="tel:+441173828922">0117 382 8922</a></div>
+      <h2 data-text="footer.title"></h2>
+      <div class="foot-act"><button class="cta inv" type="button" data-enquire>Send an enquiry</button><a class="foot-tel" data-phone></a></div>
     </div>
-    <div class="foot-base">
+    <div class="foot-base" id="foot-base">
       <img src="images/logo-white.png" alt="NB Equipment" width="106" height="52">
-      <span>NB Equipment Limited, Bristol, UK. Company number 04278725</span>
-      <a href="https://www.youtube.com/channel/UCIMGsKbVvpKtTV7sTdFOB6Q">YouTube</a>
-      <a href="https://www.linkedin.com/in/neil-bacon-16313927/">LinkedIn</a>
-      <a href="https://www.nbequipment.co.uk/privacy-policy.html">Privacy policy</a>
+      <span data-text="footer.company"></span>
     </div>
   </div>
 </footer>
@@ -162,7 +146,9 @@
 </dialog>
 
 </div>
+<!-- js/content.js is the starting content. live/content.js replaces it once something is published from the admin site. -->
 <script src="js/content.js"></script>
+<script src="live/content.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

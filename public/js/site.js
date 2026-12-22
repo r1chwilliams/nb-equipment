@@ -1,13 +1,32 @@
-// Draws the pages from js/content.js and runs navigation, page transitions and the enquiry panel.
+// Draws the pages from window.CONTENT and runs navigation, page transitions and the enquiry panel.
 (() => {
   const $ = id => document.getElementById(id);
+  const { home: HOME, menu: MENU, footer: FOOTER, needs: NEEDS, machines: MACHINES, news: NEWS, quotes: QUOTES, team: TEAM } = window.CONTENT;
   const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const home = $('home'), page = $('page'), bar = $('bar'), menu = $('menu'), burger = $('burger'), dialog = $('enquiry');
   const homeTitle = document.title;
 
+  /* ---------- Text, menu and footer ---------- */
+
+  const TEXT = { home: HOME, footer: FOOTER };
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const [group, key] = el.dataset.text.split('.');
+    el.textContent = TEXT[group][key];
+  }
+
+  const tel = 'tel:' + FOOTER.phone.replace(/[^\d+]/g, '').replace(/^0/, '+44');
+  for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; a.textContent = FOOTER.phone; }
+
+  const menuLinks = MENU.map(l => `<a class="navl" href="${esc(l.link)}">${esc(l.label)}</a>`).join('');
+  $('links').innerHTML = menuLinks;
+  menu.innerHTML = menuLinks + `<a class="navl" href="${esc(tel)}">Call ${esc(FOOTER.phone)}</a>`;
+  $('foot-base').insertAdjacentHTML('beforeend', FOOTER.links.map(l => `<a href="${esc(l.link)}">${esc(l.label)}</a>`).join(''));
+
   /* ---------- Home page ---------- */
+
+  const day = n => n.date ? `<time class="d" datetime="${n.date}">${new Date(n.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>` : '';
 
   function showNeed(id) {
     const m = MACHINES.find(x => x.id === id);
@@ -28,23 +47,30 @@
     $('quote').innerHTML = `<figure class="swap"><blockquote>“${esc(q.text)}”</blockquote><figcaption><strong>${esc(q.who)}</strong>${esc(q.role)}</figcaption></figure>`;
   }
 
-  $('needs').innerHTML = NEEDS.map(([label, id]) => `<button class="chip" type="button" data-id="${id}">${esc(label)}</button>`).join('');
+  $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
   $('rows').innerHTML = MACHINES.map(m => `<a class="row" href="#/machines/${m.id}" data-id="${m.id}"><img class="rowi" src="${m.img}" alt="" loading="lazy"><span class="rown">${esc(m.name)}</span>${arrow(20)}</a>`).join('');
   $('preview-photos').innerHTML = MACHINES.map(m => `<img src="${m.img}" alt="" data-id="${m.id}">`).join('');
-  $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.co)} says"><img src="${q.logo}" alt=""></button>`).join('');
+  $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.company)} says"><img src="${q.logo}" alt=""></button>`).join('');
   $('about').insertAdjacentHTML('beforeend', MACHINES.map(m => `<option>${esc(m.name)}</option>`).join(''));
 
+  $('team').insertAdjacentHTML('beforeend', TEAM.map(p => `<div class="card"><div class="zoom r28"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy"></div><div><div class="person">${esc(p.name)}</div><div class="muted">${esc(p.role)}</div></div></div>`).join(''));
+
+  // A section with nothing in it is left out.
+  $('news').hidden = !NEWS.length;
+  $('customers').hidden = !QUOTES.length;
+  document.querySelector('.finder').hidden = !NEEDS.length;
+
   const lead = NEWS[0];
-  $('news-lead').innerHTML = `<a class="card lead" href="#/news/${lead.id}"><div class="zoom r28"><img src="${lead.img}" alt="" loading="lazy"></div><span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.sum || lead.short)}</span></a>`;
-  $('news-side').innerHTML = NEWS.slice(1, 4).map(n => `<a class="card side" href="#/news/${n.id}"><div class="zoom"><img src="${n.img}" alt="" loading="lazy"></div><span class="txt"><span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></span></a>`).join('');
+  if (lead) $('news-lead').innerHTML = `<a class="card lead" href="#/news/${lead.id}"><div class="zoom r28"><img src="${lead.img}" alt="" loading="lazy"></div>${day(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
+  $('news-side').innerHTML = NEWS.slice(1, 4).map(n => `<a class="card side" href="#/news/${n.id}"><div class="zoom"><img src="${n.img}" alt="" loading="lazy"></div><span class="txt">${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></span></a>`).join('');
 
   const pick = (box, show) => $(box).addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
   pick('needs', showNeed);
   pick('logos', showQuote);
   for (const type of ['mouseover', 'focusin']) $('rows').addEventListener(type, e => { const r = e.target.closest('.row'); if (r && r.dataset.on !== 'true') showPreview(r.dataset.id); });
-  showNeed(NEEDS[0][1]);
+  if (NEEDS.length) showNeed(NEEDS[0].machine);
   showPreview(MACHINES[0].id);
-  showQuote(QUOTES[0].id);
+  if (QUOTES.length) showQuote(QUOTES[0].id);
 
   /* ---------- Other pages ---------- */
 
@@ -53,14 +79,14 @@
     return `<section class="m-hero"><img class="fill" src="${m.img}" alt="${esc(m.name)}"><div class="m-in"><div class="glass m-card" data-glass>
       <a class="more" href="#machines">Back to all machines</a><h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div></div></section>
       <section class="m-list"><div class="wrap m-grid"><div><h2>What we supply</h2><p>Made by ${esc(m.maker)}. Supplied and supported in the UK by NB Equipment.</p></div>
-      <dl>${m.models.map(d => `<div><dt>${esc(d.n)}</dt><dd>${esc(d.t)}</dd></div>`).join('')}</dl></div></section>
+      <dl>${m.models.map(d => `<div><dt>${esc(d.name)}</dt><dd>${esc(d.text)}</dd></div>`).join('')}</dl></div></section>
       <section class="m-next"><div class="wrap"><a class="row" data-on="true" href="#/machines/${next.id}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
   };
 
   const newsPage = () => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${NEWS.map(n =>
-    `<a class="card tile" href="#/news/${n.id}"><div class="zoom"><img src="${n.img}" alt=""></div><span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
+    `<a class="card tile" href="#/news/${n.id}"><div class="zoom"><img src="${n.img}" alt=""></div>${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
-  const storyPage = n => `<div class="story"><article><a class="more" href="#/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1><img class="story-img" src="${n.img}" alt="">
+  const storyPage = n => `<div class="story"><article><a class="more" href="#/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="${n.img}" alt="">
     <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Talk to us about a project</button></div></article></div>`;
 
   /* ---------- Navigation ---------- */
@@ -140,7 +166,7 @@
       closeMenu();
       const href = link.getAttribute('href');
       if (href !== location.hash) clicked = link;
-      else if (read(href).key === 'home') { e.preventDefault(); $(href.slice(1)).scrollIntoView({ behavior: still() ? 'instant' : 'smooth' }); }
+      else if (read(href).key === 'home') { e.preventDefault(); ($(href.slice(1)) || home).scrollIntoView({ behavior: still() ? 'instant' : 'smooth' }); }
     }
     const ask = e.target.closest('[data-enquire]');
     if (ask) {

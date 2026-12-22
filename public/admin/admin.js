@@ -1,0 +1,507 @@
+// The admin screens. They edit a copy of the website's content, and "Publish" sends it to the server to be checked and saved.
+(() => {
+  const app = document.getElementById('app'), toastBox = document.getElementById('toast');
+  let csrf = '', version = '', doc = null, saved = '', view = 'news', item = null, status, publishButton;
+
+  /* ---------- Small helpers ---------- */
+
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k in el && k !== 'list') el[k] = v;
+      else el.setAttribute(k, v);
+    }
+    el.append(...kids.flat().filter(k => k !== null && k !== undefined));
+    return el;
+  }
+
+  const ICONS = { up: 'M10 16V4M5 9l5-5 5 5', down: 'M10 4v12M5 11l5 5 5-5', bin: 'M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11', close: 'M5 5l10 10M15 5L5 15' };
+  function icon(name, label, onclick, disabled = false) {
+    const b = h('button', { type: 'button', className: 'icon', title: label, 'aria-label': label, onclick, disabled });
+    b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+    return b;
+  }
+
+  const button = (text, onclick, main) => h('button', { type: 'button', className: main ? 'btn main' : 'btn', onclick }, text);
+  const src = path => '../' + path;
+  const copy = value => JSON.parse(JSON.stringify(value));
+
+  let toastTimer;
+  function toast(text, { bad = false, action = null } = {}) {
+    toastBox.replaceChildren(h('span', {}, text), ...(action ? [h('button', { type: 'button', onclick: () => { toastBox.className = ''; action[1](); } }, action[0])] : []));
+    toastBox.className = bad ? 'on bad' : 'on';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastBox.className = ''; }, action || bad ? 9000 : 4000);
+  }
+
+  async function ask(what, body = {}) {
+    const isPhoto = body instanceof Blob;
+    let res, answer;
+    try {
+      res = await fetch('api?do=' + what, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'X-CSRF': csrf, 'Content-Type': isPhoto ? body.type : 'application/json' },
+        body: isPhoto ? body : JSON.stringify(body),
+      });
+      answer = await res.json();
+    } catch {
+      throw new Error('The web server did not answer. Check your connection and try again.');
+    }
+    if (!res.ok) throw Object.assign(new Error(answer.error || 'Something went wrong. Try again.'), { status: res.status });
+    if (answer.csrf) csrf = answer.csrf;
+    return answer;
+  }
+
+  /** Asks as a signed-in user. If the session has ended, signs in over the top, so no typing is lost. */
+  async function askIn(what, body) {
+    try { return await ask(what, body); } catch (e) {
+      if (e.status !== 401) throw e;
+      await signInAgain();
+      return ask(what, body);
+    }
+  }
+
+  /* ---------- Signing in and setting up ---------- */
+
+  const input = (label, props, note) => h('label', { className: 'fld' }, label, note ? h('small', {}, note) : null, h('input', { required: true, ...props }));
+  const emailField = () => input('Email', { name: 'email', type: 'email', autocomplete: 'username' });
+  const codeField = (note, name = 'code') => input('6-digit code', { name, autocomplete: 'one-time-code', autocapitalize: 'off', spellcheck: false, maxLength: 30 }, note);
+  const newPasswordField = (label, name) => input(label, { name, type: 'password', autocomplete: 'new-password', minLength: 12, maxLength: 200 }, 'At least 12 characters. Three or four unrelated words work well.');
+
+  function form(kids, submitText, onsubmit) {
+    const error = h('div', { className: 'error', role: 'alert', hidden: true });
+    const send = h('button', { className: 'btn main' }, submitText);
+    return h('form', {
+      onsubmit: async e => {
+        e.preventDefault();
+        error.hidden = true;
+        send.disabled = true;
+        try { await onsubmit(Object.fromEntries(new FormData(e.target)), e.target); } catch (err) {
+          error.textContent = err.message;
+          error.hidden = false;
+          const code = e.target.elements.code;
+          if (code) code.value = '';
+        }
+        send.disabled = false;
+      },
+    }, kids, error, send);
+  }
+
+  const pane = (title, ...kids) => h('main', { className: 'pane' }, h('img', { className: 'logo', src: '../images/logo-red.png', alt: 'NB Equipment' }), h('h1', { tabIndex: -1 }, title), ...kids);
+
+  function door(...args) {
+    const p = pane(...args);
+    app.replaceChildren(h('div', { className: 'door' }, p));
+    const first = p.querySelector('input');
+    (first || p.querySelector('h1')).focus();
+  }
+
+  const loginForm = done => form([
+    emailField(),
+    input('Password', { name: 'password', type: 'password', autocomplete: 'current-password' }),
+    codeField('From the authenticator app on your phone. No phone? Type one of your recovery codes.'),
+  ], 'Sign in', async values => done(await ask('login', values)));
+
+  const showLogin = () => door('Sign in', loginForm(enter));
+
+  function signInAgain() {
+    return new Promise((resolve, reject) => {
+      const box = h('dialog', { className: 'door-dialog' });
+      const f = loginForm(() => { resolve(); box.close(); });
+      box.append(pane('Sign in again', h('p', { className: 'hint' }, 'You were signed out. Your changes are still here.'), f, button('Cancel', () => box.close())));
+      box.addEventListener('close', () => { box.remove(); reject(new Error('Not signed in, so nothing was sent.')); });
+      document.body.append(box);
+      box.showModal();
+    });
+  }
+
+  function phoneSteps({ secret, uri }) {
+    const qr = qrcode(0, 'M');
+    qr.addData(uri);
+    qr.make();
+    return [
+      h('p', {}, 'Scan this with an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.'),
+      h('img', { className: 'qr', src: qr.createDataURL(5, 20), alt: 'QR code for your authenticator app' }),
+      h('p', { className: 'hint' }, 'Or type this key into the app: ', h('code', {}, secret.match(/.{1,4}/g).join(' '))),
+    ];
+  }
+
+  const recoverySteps = (codes, done) => [
+    h('p', {}, 'Save these recovery codes somewhere safe, away from your phone. Each one signs you in once if you lose your phone. They are not shown again.'),
+    h('div', { className: 'codes' }, codes.map(c => h('code', {}, c))),
+    h('div', { className: 'row' }, button('Copy codes', async () => {
+      try { await navigator.clipboard.writeText(codes.join('\n')); toast('Codes copied'); } catch { toast('Copying is blocked here. Select the codes instead.', { bad: true }); }
+    }), button('I have saved them', done, true)),
+  ];
+
+  const showSetup = ready => door('Set up your admin site',
+    ready ? h('p', {}, 'Type the set-up code you saved in Cloudflare as ', h('code', {}, 'SETUP_CODE'), '.')
+      : h('p', {}, 'First, prove the website is yours. In Cloudflare, open the ', h('code', {}, 'nb-equipment'), ' Worker, then Settings, then Variables and Secrets. Add a secret named ', h('code', {}, 'SETUP_CODE'), ' with at least 12 characters of your choice, and deploy it. Then reload this page.'),
+    !ready ? button('Reload', () => location.reload(), true) : form([
+      input('Set-up code', { name: 'setup', autocomplete: 'off', spellcheck: false }),
+      emailField(),
+      newPasswordField('Choose a password', 'password'),
+    ], 'Continue', async values => {
+      const phone = await ask('setup-start', values);
+      door('Connect your phone', ...phoneSteps(phone), form([codeField('Shown in the app after you scan.')], 'Finish set-up', async ({ code }) => {
+        const answer = await ask('setup-finish', { ...values, code });
+        door('Save your recovery codes', ...recoverySteps(answer.recovery, () => enter(answer)));
+      }));
+    }));
+
+  /* ---------- Frame ---------- */
+
+  const isDirty = () => doc !== null && JSON.stringify(doc) !== saved;
+
+  function changed() {
+    const dirty = isDirty();
+    publishButton.disabled = !dirty;
+    status.textContent = dirty ? 'Not published yet' : 'Everything is published';
+    status.className = dirty ? 'status dirty' : 'status';
+  }
+
+  function enter(answer) {
+    ({ version } = answer);
+    doc = answer.content;
+    saved = JSON.stringify(doc);
+    status = h('span', { className: 'status', role: 'status' });
+    publishButton = button('Publish', publish, true);
+    app.replaceChildren(
+      h('header', { className: 'top' },
+        h('img', { src: '../images/logo-red.png', alt: 'NB Equipment admin' }), status,
+        h('a', { className: 'btn view-site', href: '../', target: '_blank' }, 'View website'),
+        h('button', { type: 'button', className: 'btn out', onclick: signOut }, 'Sign out'), publishButton),
+      h('div', { className: 'frame' }, h('nav', { className: 'side', 'aria-label': 'Admin' }), h('main', { id: 'view' })));
+    changed();
+    go(view);
+  }
+
+  function signOut() {
+    if (isDirty()) toast('Signing out loses the changes you have not published.', { bad: true, action: ['Sign out anyway', leave] });
+    else leave();
+  }
+
+  async function leave() {
+    try { await ask('logout'); } catch (e) { if (e.status !== 401) return toast(e.message, { bad: true }); }
+    toastBox.className = '';
+    doc = null;
+    showLogin();
+  }
+
+  async function publish() {
+    publishButton.disabled = true;
+    status.textContent = 'Publishing…';
+    const sent = JSON.stringify(doc);
+    try {
+      const answer = await askIn('publish', { version, content: doc });
+      version = answer.version;
+      // Keep anything typed while it was sending.
+      if (JSON.stringify(doc) === sent) { replaceDoc(answer.content); saved = JSON.stringify(doc); } else saved = sent;
+      toast('Published. Your website is up to date.');
+    } catch (e) {
+      toast(e.message, { bad: true });
+    }
+    changed();
+  }
+
+  /** Swaps in new content without losing the user's place. */
+  function replaceDoc(next) {
+    const at = item && doc[view] ? doc[view].indexOf(item) : -1;
+    doc = next;
+    if (item) item = (doc[view] || [])[at] || null;
+    render();
+  }
+
+  addEventListener('beforeunload', e => { if (isDirty()) e.preventDefault(); });
+
+  function go(to, open = null) {
+    view = to;
+    item = open;
+    render();
+    scrollTo(0, 0);
+    document.querySelector('#view h1').focus({ preventScroll: true });
+  }
+
+  function render() {
+    document.querySelector('.side').replaceChildren(...Object.entries(VIEWS).flatMap(([id, [label]]) => {
+      const b = h('button', { type: 'button', onclick: () => go(id) }, label);
+      if (id === view) b.setAttribute('aria-current', 'page');
+      return id === 'versions' ? [h('hr'), b] : [b];
+    }));
+    document.getElementById('view').replaceChildren(h('div', { className: 'view' }, ...VIEWS[view][1]()));
+  }
+
+  /** Removes something, with the chance to take it back. */
+  function remove(what, change) {
+    const before = copy(doc), wasView = view;
+    change();
+    item = null;
+    render();
+    changed();
+    toast(`${what} removed`, { action: ['Undo', () => { doc = before; go(wasView); changed(); }] });
+  }
+
+  /* ---------- Fields ---------- */
+
+  const head = (title, note, ...actions) => h('div', { className: 'head' }, h('h1', { tabIndex: -1 }, title), ...actions, note ? h('p', { className: 'hint' }, note) : null);
+  const box = (title, ...kids) => h('section', { className: 'box' }, title ? h('h2', {}, title) : null, ...kids);
+
+  function text(label, on, key, max, { note, area = false, oninput } = {}) {
+    const field = h(area ? 'textarea' : 'input', { value: on[key], maxLength: max, oninput: () => { on[key] = field.value; changed(); if (oninput) oninput(); } });
+    return h('label', { className: 'fld' }, label, note ? h('small', {}, note) : null, field);
+  }
+
+  function select(label, options, value, onpick) {
+    const field = h('select', { onchange: () => { onpick(field.value); changed(); } }, options.map(([v, t]) => h('option', { value: v }, t)));
+    field.value = value;
+    return h('label', { className: 'fld' }, label, field);
+  }
+
+  function photo(label, on, key, { logo = false } = {}) {
+    const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    const wrap = h('div', { className: logo ? 'photo logos' : 'photo' });
+    const set = path => { on[key] = path; changed(); draw(); };
+    const upload = button('Upload', () => file.click());
+    const draw = () => wrap.replaceChildren(
+      on[key] ? h('img', { src: src(on[key]), alt: 'Current ' + label.toLowerCase() }) : h('div', { className: 'blank' }, 'None chosen'),
+      h('div', { className: 'row' }, upload, button('Choose existing', () => pickPhoto(set).catch(e => toast(e.message, { bad: true })))), file);
+    file.addEventListener('change', async () => {
+      if (!file.files[0]) return;
+      upload.disabled = true;
+      upload.textContent = 'Uploading…';
+      try {
+        set((await askIn('upload', await shrink(file.files[0]))).path);
+      } catch (e) { toast(e.message, { bad: true }); }
+      file.value = '';
+      upload.disabled = false;
+      upload.textContent = 'Upload';
+    });
+    draw();
+    return h('div', { className: 'fld', role: 'group', 'aria-label': label }, label, wrap);
+  }
+
+  /** Makes a photo web-sized before it is sent, so pictures straight from a phone work. */
+  async function shrink(file) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(file); } catch { throw new Error('That file cannot be read as a photo. Use a JPEG or PNG.'); }
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    const canvas = h('canvas', { width: Math.max(1, Math.round(bitmap.width * scale)), height: Math.max(1, Math.round(bitmap.height * scale)) });
+    const pen = canvas.getContext('2d');
+    pen.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let clear = false;
+    if (file.type !== 'image/jpeg') {
+      const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
+      for (let i = 3; i < data.length && !clear; i += 4) clear = data[i] < 250;
+    }
+    const type = clear ? 'image/png' : 'image/jpeg';
+    return new Promise(done => canvas.toBlob(done, type, .88));
+  }
+
+  async function pickPhoto(set) {
+    const { photos } = await askIn('photos');
+    const d = h('dialog', { 'aria-label': 'Choose a photo', onclose: () => d.remove(), onclick: e => { if (e.target === d) d.close(); } },
+      h('div', { className: 'head' }, h('h2', {}, 'Choose a photo'), icon('close', 'Close', () => d.close())),
+      h('div', { className: 'picker' }, photos.map(p => h('button', { type: 'button', onclick: () => { set(p); d.close(); } }, h('img', { src: src(p), alt: p.split('/').pop(), loading: 'lazy' })))));
+    document.body.append(d);
+    d.showModal();
+  }
+
+  const moveTools = (list, i, what, redraw, { min = 0, onremove } = {}) => {
+    const swap = to => { [list[i], list[to]] = [list[to], list[i]]; changed(); redraw(); };
+    return h('div', { className: 'tools' },
+      icon('up', `Move ${what} up`, () => swap(i - 1), i === 0),
+      icon('down', `Move ${what} down`, () => swap(i + 1), i === list.length - 1),
+      icon('bin', `Remove ${what}`, onremove || (() => { list.splice(i, 1); changed(); redraw(); }), list.length <= min));
+  };
+
+  /** A short list edited in place, such as menu items. */
+  function parts(list, what, fields, blank, max, stack = false) {
+    const wrap = h('div');
+    const draw = () => wrap.replaceChildren(
+      ...list.map((one, i) => h('div', { className: 'part' }, h('div', { className: stack ? 'in stack' : 'in' }, ...fields(one, draw)), moveTools(list, i, `${what} ${i + 1}`, draw))),
+      list.length < max ? h('div', { className: 'row' }, button(`Add ${what}`, () => { list.push(blank()); changed(); draw(); const all = wrap.querySelectorAll('.part'); all[all.length - 1].querySelector('input').focus(); })) : '');
+    draw();
+    return wrap;
+  }
+
+  /** A list whose entries open on their own screen. */
+  function entries(key, title, image, line, { min = 0, onremove, logos = false } = {}) {
+    const list = doc[key];
+    if (!list.length) return h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Nothing here yet.'));
+    return h('div', { className: 'list' }, list.map((one, i) => {
+      const name = one[title] || 'Untitled';
+      return h('div', { className: 'item' },
+        h('button', { type: 'button', className: logos ? 'open logos' : 'open', onclick: () => go(key, one) },
+          one[image] ? h('img', { src: src(one[image]), alt: '' }) : h('img', { alt: '' }),
+          h('span', {}, h('strong', {}, name), h('span', { className: 'hint' }, line(one, i)))),
+        moveTools(list, i, name, render, { min, onremove: () => remove(name, () => { list.splice(i, 1); if (onremove) onremove(one); }) }));
+    }));
+  }
+
+  /** The web address for a new entry, made from its name. It is fixed once published, so links to it keep working. */
+  function nameAddress(one, name, list) {
+    const base = name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '') || 'item';
+    let id = base, n = 2;
+    while (list.some(x => x !== one && x.id === id)) id = `${base}-${n++}`;
+    const old = one.id;
+    one.id = id;
+    return old;
+  }
+  const isPublished = (key, one) => JSON.parse(saved)[key].some(x => x.id === one.id);
+
+  function titleField(label, key, one, field, max, note) {
+    const fixed = isPublished(key, one);
+    return text(label, one, field, max, { note, oninput: () => {
+      if (fixed) return;
+      const old = nameAddress(one, one[field], doc[key]);
+      const page = `#/${key}/`;
+      for (const l of [...doc.menu, ...doc.footer.links]) if (l.link === page + old) l.link = page + one.id;
+      for (const n of doc.needs) if (key === 'machines' && n.machine === old) n.machine = one.id;
+      changed();
+    } });
+  }
+
+  function add(key, one, name) {
+    nameAddress(one, name, doc[key]);
+    key === 'news' ? doc[key].unshift(one) : doc[key].push(one);
+    changed();
+    go(key, one);
+  }
+
+  const dropLinks = page => {
+    doc.menu = doc.menu.filter(l => l.link !== page);
+    doc.footer.links = doc.footer.links.filter(l => l.link !== page);
+  };
+  const back = label => h('button', { type: 'button', className: 'back', onclick: () => go(view) }, '← ' + label);
+
+  /* ---------- Screens ---------- */
+
+  const niceDate = d => new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  function newsView() {
+    if (item) {
+      const story = h('textarea', { className: 'long', value: item.body.join('\n\n'), oninput: () => { item.body = story.value.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean); changed(); } });
+      return [back('All news'), head(item.title || 'New story'), box('',
+        titleField('Headline', 'news', item, 'title', 140),
+        h('label', { className: 'fld' }, 'Date', h('small', {}, 'Optional. Shown with the story.'), dateInput(item)),
+        text('Summary', item, 'short', 300, { area: true, note: 'One or two sentences, shown on the home page and the news page.' }),
+        photo('Photo', item, 'img'),
+        h('label', { className: 'fld' }, 'Story', h('small', {}, 'Leave an empty line between paragraphs.'), story))];
+    }
+    return [
+      head('News', 'The first four stories show on the home page, and the top one is the large one.', button('Add a story', () => add('news', { id: '', title: '', date: today(), img: '', short: '', body: [] }, 'story'), true)),
+      entries('news', 'title', 'img', (n, i) => [i === 0 ? 'Main story on the home page' : i < 4 ? 'On the home page' : 'On the news page', n.date && niceDate(n.date)].filter(Boolean).join(' · '), { onremove: n => dropLinks('#/news/' + n.id) }),
+    ];
+  }
+
+  function dateInput(on) {
+    const field = h('input', { type: 'date', value: on.date, oninput: () => { on.date = field.value; changed(); } });
+    return field;
+  }
+
+  function machinesView() {
+    if (item) return [back('All products'), head(item.name || 'New product'),
+      box('',
+        titleField('Name', 'machines', item, 'name', 80),
+        text('Made by', item, 'maker', 100, { note: 'For example: Magic MP, Italy' }),
+        text('One-line summary', item, 'line', 160, { note: 'Shown on the home page when someone points at this product.' }),
+        text('Introduction', item, 'intro', 600, { area: true, note: 'Shown at the top of the product’s own page.' }),
+        photo('Photo', item, 'img')),
+      box('Models', parts(item.models, 'model', m => [text('Model', m, 'name', 120), text('Description', m, 'text', 600, { area: true })], () => ({ name: '', text: '' }), 40, true))];
+    return [
+      head('Products', 'In the order they appear on the home page.', button('Add a product', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', models: [] }, 'product'), true)),
+      entries('machines', 'name', 'img', m => m.maker, { min: 1, onremove: m => { doc.needs = doc.needs.filter(n => n.machine !== m.id); dropLinks('#/machines/' + m.id); } }),
+    ];
+  }
+
+  const productOptions = () => doc.machines.map(m => [m.id, m.name || 'Untitled product']);
+
+  const homeView = () => [
+    head('Home page', 'The words on the home page, from top to bottom.'),
+    box('Opening', text('Main heading', doc.home, 'heroTitle', 90), text('Text', doc.home, 'heroText', 300, { area: true })),
+    box('Product finder', text('Heading', doc.home, 'finderTitle', 80),
+      parts(doc.needs, 'button', n => [text('Button text', n, 'label', 40), select('Shows this product', productOptions(), n.machine, v => { n.machine = v; })], () => ({ label: '', machine: doc.machines[0].id }), 12)),
+    box('Products', text('Heading', doc.home, 'machinesTitle', 80), text('Text', doc.home, 'machinesText', 400, { area: true })),
+    box('News', text('Heading', doc.home, 'newsTitle', 80)),
+    box('Customer quotes', text('Heading', doc.home, 'customersTitle', 80)),
+    box('Your team', text('Heading', doc.home, 'teamTitle', 80), text('Text', doc.home, 'teamText', 1000, { area: true }),
+      parts(doc.team, 'person', p => [text('Name', p, 'name', 80), text('Job title', p, 'role', 80), photo('Photo', p, 'img')], () => ({ name: '', role: '', img: '' }), 12)),
+  ];
+
+  function quotesView() {
+    if (item) return [back('All quotes'), head(item.company || 'New quote'), box('',
+      titleField('Company', 'quotes', item, 'company', 80),
+      text('Quote', item, 'text', 600, { area: true, note: 'Quote marks are added for you.' }),
+      text('Person', item, 'who', 80), text('Their role', item, 'role', 200), photo('Company logo', item, 'logo', { logo: true }))];
+    return [
+      head('Customer quotes', 'Shown on the home page. The first one is open when the page loads.', button('Add a quote', () => add('quotes', { id: '', company: '', logo: '', text: '', who: '', role: '' }, 'customer'), true)),
+      entries('quotes', 'company', 'logo', q => q.who, { logos: true }),
+    ];
+  }
+
+  function linkFields(l, draw) {
+    const pages = [['#top', 'Top of the home page'], ['#machines', 'Home page: products'], ['#news', 'Home page: news'], ['#customers', 'Home page: customer quotes'], ['#people', 'Home page: your team'], ['#/news', 'All news'],
+      ...productOptions().map(([id, name]) => ['#/machines/' + id, 'Product: ' + name]), ...doc.news.map(n => ['#/news/' + n.id, 'Story: ' + (n.title || 'Untitled')])];
+    const own = !pages.some(([v]) => v === l.link);
+    return [text('Text', l, 'label', 40),
+      select('Goes to', [...pages, ['', 'Another web address']], own ? '' : l.link, v => { l.link = v || 'https://'; draw(); }),
+      own ? text('Web address', l, 'link', 500, { note: 'Starts with https://' }) : null];
+  }
+  const links = (list, what, max) => parts(list, what, linkFields, () => ({ label: '', link: '#machines' }), max);
+
+  const menuView = () => [
+    head('Menu', 'The links across the top of every page. The phone number and Enquire button are always there.'),
+    box('', links(doc.menu, 'menu item', 7)),
+  ];
+
+  const footerView = () => [
+    head('Footer', 'The red area at the bottom of every page.'),
+    box('', text('Heading', doc.footer, 'title', 100), text('Phone number', doc.footer, 'phone', 30, { note: 'Also shown at the top of every page.' }), text('Company details', doc.footer, 'company', 300, { area: true })),
+    box('Links', links(doc.footer.links, 'link', 10)),
+  ];
+
+  function versionsView() {
+    const wrap = h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Loading…'));
+    askIn('versions').then(({ versions }) => {
+      if (!versions.length) return wrap.replaceChildren(h('div', { className: 'empty' }, 'Nothing here yet. The previous version is kept each time you publish.'));
+      wrap.replaceChildren(...versions.map(({ id, replaced }) => {
+        const when = new Date(replaced).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' });
+        return h('div', { className: 'item' }, h('div', { className: 'open' }, h('span', {}, h('strong', {}, 'Replaced ' + when))), button('Bring back', () => bringBack(id)));
+      }));
+    }).catch(e => wrap.replaceChildren(h('div', { className: 'empty' }, e.message)));
+    return [head('Earlier versions', 'The last 30 versions of the website’s content. Bringing one back does not change the website until you publish.'), wrap];
+  }
+
+  async function bringBack(id) {
+    try {
+      const { content } = await askIn('version', { id });
+      const before = doc;
+      doc = content;
+      changed();
+      toast('Earlier version loaded. Check it, then publish.', { action: ['Undo', () => { doc = before; render(); changed(); }] });
+    } catch (e) { toast(e.message, { bad: true }); }
+  }
+
+  function securityView() {
+    const current = () => [input('Current password', { name: 'password', type: 'password', autocomplete: 'current-password' }), codeField('A fresh code from your phone, or a recovery code.')];
+    const phoneBox = box('Move to a new phone', h('p', { className: 'hint' }, 'This also replaces your recovery codes.'), form(current(), 'Continue', async values => {
+      const phone = await askIn('phone-start', values);
+      phoneBox.replaceChildren(h('h2', {}, 'Move to a new phone'), ...phoneSteps(phone), form([codeField('From the new phone.')], 'Use this phone', async v => {
+        const { recovery } = await askIn('phone-finish', v);
+        phoneBox.replaceChildren(h('h2', {}, 'Your new recovery codes'), ...recoverySteps(recovery, () => go('security')));
+      }));
+    }));
+    return [head('Security', 'Either change signs you out everywhere else.'),
+      box('Change your password', form([...current(), newPasswordField('New password', 'new')], 'Change password', async (values, f) => { await askIn('password', values); f.reset(); toast('Password changed'); })),
+      phoneBox];
+  }
+
+  /* ---------- Start ---------- */
+
+  const VIEWS = { news: ['News', newsView], machines: ['Products', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
+
+  ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]())
+    .catch(e => door('The admin site cannot open', h('div', { className: 'error', role: 'alert' }, e.message)));
+})();
