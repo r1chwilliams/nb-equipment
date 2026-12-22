@@ -1,0 +1,13 @@
+{
+  // The name must match the Worker that this repository is connected to in Cloudflare.
+  "name": "nb-equipment",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Files in public/ are served as they are. Anything else goes to src/worker.js.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // One small database that holds the published content, uploaded photos and the admin account.
+  "durable_objects": { "bindings": [{ "name": "SITE", "class_name": "Site" }] },
+  "exports": { "Site": { "type": "durable-object", "storage": "sqlite" } }
+}

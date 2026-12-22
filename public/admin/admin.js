@@ -1,4 +1,4 @@
-// The admin screens. They edit a copy of the website's content, and "Publish" sends it to api.php to be checked and saved.
+// The admin screens. They edit a copy of the website's content, and "Publish" sends it to the server to be checked and saved.
 (() => {
   const app = document.getElementById('app'), toastBox = document.getElementById('toast');
   let csrf = '', version = '', doc = null, saved = '', view = 'news', item = null, status, publishButton;
@@ -36,13 +36,13 @@
   }
 
   async function ask(what, body = {}) {
-    const isForm = body instanceof FormData;
+    const isPhoto = body instanceof Blob;
     let res, answer;
     try {
-      res = await fetch('api.php?do=' + what, {
+      res = await fetch('api?do=' + what, {
         method: 'POST', credentials: 'same-origin',
-        headers: { 'X-CSRF': csrf, ...(isForm ? {} : { 'Content-Type': 'application/json' }) },
-        body: isForm ? body : JSON.stringify(body),
+        headers: { 'X-CSRF': csrf, 'Content-Type': isPhoto ? body.type : 'application/json' },
+        body: isPhoto ? body : JSON.stringify(body),
       });
       answer = await res.json();
     } catch {
@@ -67,7 +67,7 @@
   const input = (label, props, note) => h('label', { className: 'fld' }, label, note ? h('small', {}, note) : null, h('input', { required: true, ...props }));
   const emailField = () => input('Email', { name: 'email', type: 'email', autocomplete: 'username' });
   const codeField = (note, name = 'code') => input('6-digit code', { name, autocomplete: 'one-time-code', autocapitalize: 'off', spellcheck: false, maxLength: 30 }, note);
-  const newPasswordField = (label, name) => input(label, { name, type: 'password', autocomplete: 'new-password', minLength: 12, maxLength: 72 }, 'At least 12 characters. Three or four unrelated words work well.');
+  const newPasswordField = (label, name) => input(label, { name, type: 'password', autocomplete: 'new-password', minLength: 12, maxLength: 200 }, 'At least 12 characters. Three or four unrelated words work well.');
 
   function form(kids, submitText, onsubmit) {
     const error = h('div', { className: 'error', role: 'alert', hidden: true });
@@ -135,9 +135,10 @@
     }), button('I have saved them', done, true)),
   ];
 
-  const showSetup = () => door('Set up your admin site',
-    h('p', {}, 'First, prove the website is yours. In your web hosting file manager, open ', h('code', {}, 'admin/data/setup-code.php'), ' and copy the set-up code from it.'),
-    form([
+  const showSetup = ready => door('Set up your admin site',
+    ready ? h('p', {}, 'Type the set-up code you saved in Cloudflare as ', h('code', {}, 'SETUP_CODE'), '.')
+      : h('p', {}, 'First, prove the website is yours. In Cloudflare, open the ', h('code', {}, 'nb-equipment'), ' Worker, then Settings, then Variables and Secrets. Add a secret named ', h('code', {}, 'SETUP_CODE'), ' with at least 12 characters of your choice, and deploy it. Then reload this page.'),
+    !ready ? button('Reload', () => location.reload(), true) : form([
       input('Set-up code', { name: 'setup', autocomplete: 'off', spellcheck: false }),
       emailField(),
       newPasswordField('Choose a password', 'password'),
@@ -270,9 +271,7 @@
       upload.disabled = true;
       upload.textContent = 'Uploading…';
       try {
-        const data = new FormData();
-        data.append('photo', await shrink(file.files[0]));
-        set((await askIn('upload', data)).path);
+        set((await askIn('upload', await shrink(file.files[0]))).path);
       } catch (e) { toast(e.message, { bad: true }); }
       file.value = '';
       upload.disabled = false;
@@ -296,8 +295,7 @@
       for (let i = 3; i < data.length && !clear; i += 4) clear = data[i] < 250;
     }
     const type = clear ? 'image/png' : 'image/jpeg';
-    const blob = await new Promise(done => canvas.toBlob(done, type, .88));
-    return new File([blob], clear ? 'photo.png' : 'photo.jpg', { type });
+    return new Promise(done => canvas.toBlob(done, type, .88));
   }
 
   async function pickPhoto(set) {
@@ -468,9 +466,8 @@
     const wrap = h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Loading…'));
     askIn('versions').then(({ versions }) => {
       if (!versions.length) return wrap.replaceChildren(h('div', { className: 'empty' }, 'Nothing here yet. The previous version is kept each time you publish.'));
-      wrap.replaceChildren(...versions.map(id => {
-        const [, y, mo, d, hh, mm, ss] = id.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)/);
-        const when = new Date(Date.UTC(y, mo - 1, d, hh, mm, ss)).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' });
+      wrap.replaceChildren(...versions.map(({ id, replaced }) => {
+        const when = new Date(replaced).toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' });
         return h('div', { className: 'item' }, h('div', { className: 'open' }, h('span', {}, h('strong', {}, 'Replaced ' + when))), button('Bring back', () => bringBack(id)));
       }));
     }).catch(e => wrap.replaceChildren(h('div', { className: 'empty' }, e.message)));
@@ -505,6 +502,6 @@
 
   const VIEWS = { news: ['News', newsView], machines: ['Products', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
 
-  ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: showSetup })[a.state]())
+  ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]())
     .catch(e => door('The admin site cannot open', h('div', { className: 'error', role: 'alert' }, e.message)));
 })();
