@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NB Equipment | Packaging and printing machinery</title>
+<meta name="description" content="We supply UK companies with machines that make, print and pack. You deal directly with our family team in Bristol.">
+<meta name="theme-color" content="#cc0033">
+<link rel="icon" type="image/png" href="images/logo-red.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="arrow" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h12M10 4l5 5-5 5"/></symbol>
+</svg>
+
+<div class="nb" id="top">
+
+<div class="bar" id="bar">
+  <header class="glass bar-in">
+    <div class="bar-row">
+      <a class="brand" href="#top" aria-label="NB Equipment home"><img src="images/logo-red.png" alt="NB Equipment" width="81" height="40"></a>
+      <nav class="links" aria-label="Main">
+        <a class="navl" href="#machines">Machines</a>
+        <a class="navl" href="#news">News</a>
+        <a class="navl" href="#customers">Customers</a>
+        <a class="navl" href="#people">Our team</a>
+      </nav>
+      <a class="navl phone navphone" href="tel:+441173828922">0117 382 8922</a>
+      <button class="cta" type="button" data-enquire>Enquire</button>
+      <button class="burger navl" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+    </div>
+    <nav class="menu swap" id="menu" aria-label="Menu" hidden>
+      <a class="navl" href="#machines">Machines</a>
+      <a class="navl" href="#news">News</a>
+      <a class="navl" href="#customers">Customers</a>
+      <a class="navl" href="#people">Our team</a>
+      <a class="navl" href="tel:+441173828922">Call 0117 382 8922</a>
+    </nav>
+  </header>
+</div>
+
+<!-- Home page. The lists inside it are filled from js/content.js. -->
+<main id="home">
+  <section class="hero dark">
+    <img class="heroimg" src="images/hero-mandrels.jpg" alt="Two black carbon fibre printing mandrels">
+    <img class="herom" src="images/inometa-mandrels.jpg" alt="">
+    <div class="hero-shade"></div>
+    <div class="hero-in">
+      <div class="hero-copy">
+        <h1>The right machine for your packaging.</h1>
+        <p>We supply UK companies with machines that make, print and pack. You deal directly with our family team in Bristol.</p>
+      </div>
+      <div class="gap"></div>
+      <div class="glass smoke finder" data-glass>
+        <h2>What do you need to do?</h2>
+        <div class="chips" id="needs"></div>
+        <div id="matched" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="machines" class="band white">
+    <div class="wrap split">
+      <div>
+        <h2 class="h2">Machines we supply</h2>
+        <p class="lede">Seven ranges from specialist European manufacturers, plus the sleeve storage we design and build ourselves.</p>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div class="preview" id="preview">
+        <div id="preview-photos"></div>
+        <div class="glass preview-note" data-glass><div class="preview-maker" id="preview-maker"></div><div id="preview-line"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="news" class="band">
+    <div class="wrap">
+      <div class="news-head">
+        <h2 class="h2">Latest news</h2>
+        <a class="more" href="#/news">All news <svg width="18" height="18" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="news-grid">
+        <div id="news-lead"></div>
+        <div class="news-side" id="news-side"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="customers" class="band dark customers">
+    <img class="fill" src="images/macchi-extruders.jpg" alt="" loading="lazy">
+    <div class="customers-shade"></div>
+    <div class="wrap customers-in">
+      <div class="glass smoke quote" data-glass>
+        <h2>What our customers say</h2>
+        <div id="quote" aria-live="polite"></div>
+      </div>
+      <div class="logos" id="logos"></div>
+    </div>
+  </section>
+
+  <section id="people" class="band white">
+    <div class="wrap people">
+      <div class="people-copy">
+        <h2 class="h2">You deal with Neil or Chris</h2>
+        <p>Neil founded NB Equipment in Bristol in 2001 and Chris joined the family business in 2011. Tell them what you need to make or pack, and they will recommend a machine, quote for it and stay involved after it is installed.</p>
+        <button class="cta" type="button" data-enquire>Send an enquiry</button>
+      </div>
+      <div class="card"><div class="zoom r28"><img src="images/neil-bacon.jpg" alt="Neil Bacon" style="object-position: 50% 20%" loading="lazy"></div><div><div class="person">Neil Bacon</div><div class="muted">Owner</div></div></div>
+      <div class="card"><div class="zoom r28"><img src="images/chris-bacon.jpg" alt="Chris Bacon" style="object-position: 50% 25%" loading="lazy"></div><div><div class="person">Chris Bacon</div><div class="muted">Sales Director</div></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- Machine, news list and news story pages are drawn here by js/site.js. -->
+<main id="page" hidden></main>
+
+<footer class="dark foot">
+  <div class="wrap foot-in">
+    <div class="foot-top">
+      <h2>Tell us what you need to package.</h2>
+      <div class="foot-act"><button class="cta inv" type="button" data-enquire>Send an enquiry</button><a class="foot-tel" href="tel:+441173828922">0117 382 8922</a></div>
+    </div>
+    <div class="foot-base">
+      <img src="images/logo-white.png" alt="NB Equipment" width="106" height="52">
+      <span>NB Equipment Limited, Bristol, UK. Company number 04278725</span>
+      <a href="https://www.youtube.com/channel/UCIMGsKbVvpKtTV7sTdFOB6Q">YouTube</a>
+      <a href="https://www.linkedin.com/in/neil-bacon-16313927/">LinkedIn</a>
+      <a href="https://www.nbequipment.co.uk/privacy-policy.html">Privacy policy</a>
+    </div>
+  </div>
+</footer>
+
+<dialog class="enq" id="enquiry" aria-labelledby="enqh">
+  <div class="glass sheet" data-glass>
+    <div class="sheet-head">
+      <h2 id="enqh">Send an enquiry</h2>
+      <button class="navl close" type="button" id="close" aria-label="Close"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17"/></svg></button>
+    </div>
+    <!-- The form is not connected yet: see "Enquiry form" in README.md. -->
+    <form id="enquiry-form">
+      <p>Neil or Chris will get back to you directly.</p>
+      <label class="fld">I'm interested in<select name="machine" id="about"><option value="Not sure yet">Not sure yet, please advise</option></select></label>
+      <label class="fld">What do you need to make or package?<textarea name="need" rows="3" required></textarea></label>
+      <div class="fields">
+        <label class="fld">Your name<input name="name" autocomplete="name" required></label>
+        <label class="fld">Company<input name="company" autocomplete="organization"></label>
+        <label class="fld">Email<input name="email" type="email" autocomplete="email" required></label>
+        <label class="fld">Phone (optional)<input name="phone" type="tel" autocomplete="tel"></label>
+      </div>
+      <button class="cta send" type="submit">Send enquiry</button>
+    </form>
+    <div class="sent swap" id="sent" role="status" tabindex="-1" hidden>
+      <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#22262a"/><path d="M18 31l8 8 16-18" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="sent-h">Thanks. This is what your customer will see.</div>
+      <p>This is a design preview, so nothing has been sent. On the finished site the enquiry goes to the NB Equipment team.</p>
+    </div>
+  </div>
+</dialog>
+
+</div>
+<script src="js/content.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
