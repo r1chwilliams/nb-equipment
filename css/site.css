@@ -106,6 +106,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 /* Team */
 .people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px}
 .people-copy{display:flex;flex-direction:column;gap:18px;align-items:flex-start}.people-copy p{margin:0;color:#555}
+.people .zoom img{object-position:50% 22%}
+.d{font-size:15px;line-height:1.4;font-weight:550;color:#555}
 .person{font-size:23px;font-weight:640}
 
 /* Machine page */

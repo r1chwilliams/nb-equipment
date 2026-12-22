@@ -1,0 +1,5 @@
+# Made on the server by the admin site: sign-in details, published content and uploaded photos
+/admin/data/*
+!/admin/data/.htaccess
+/live/*
+!/live/.htaccess
