@@ -21,7 +21,7 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 
 In Cloudflare, the `nb-equipment` Worker is connected to this repository. Under **Settings > Build**, the production branch must be `main`, and the deploy command `npx wrangler deploy`. Each change to `main` then goes live by itself.
 
-The first deploy creates the database, and Cloudflare only allows that from the production branch. Until then, builds of other branches fail. Data is kept between deploys.
+The first deploy creates the database, and its data is kept between deploys. Each pull request gets a preview at its own address, with a separate, empty database.
 
 ## The admin site
 
