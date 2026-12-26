@@ -3,7 +3,7 @@ import { Refused } from './refused.js';
 
 const isObject = v => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-function text(from, key, label, max, needed = true) {
+export function text(from, key, label, max, needed = true) {
   const raw = from[key] ?? '';
   if (typeof raw !== 'string') throw new Refused(`${label}: this must be text.`);
   const value = raw.replace(/[\x00-\x08\x0B-\x1F\x7F]/g, '').trim();
@@ -49,7 +49,7 @@ function checkLink(from, label, machines, news) {
 
 const HOME = {
   heroTitle: ['Main heading', 90], heroText: ['Opening text', 300], finderTitle: ['Finder heading', 80],
-  machinesTitle: ['Products heading', 80], machinesText: ['Products text', 400], newsTitle: ['News heading', 80],
+  makersTitle: ['Manufacturers heading', 80], machinesTitle: ['Products heading', 80], machinesText: ['Products text', 400], newsTitle: ['News heading', 80],
   customersTitle: ['Customer quotes heading', 80], teamTitle: ['Team heading', 80], teamText: ['Team text', 1000],
 };
 
@@ -68,6 +68,11 @@ export function checkContent(input, photoExists) {
 
   const home = Object.fromEntries(Object.entries(HOME).map(([key, [label, max]]) => [key, text(homeFrom, key, `Home page: ${label}`, max)]));
 
+  home.facts = list(homeFrom, 'facts', 'Home page: reasons to choose you', 0, 4).map(f => {
+    const title = text(f, 'title', 'Home page: the heading of a reason', 60);
+    return { title, text: text(f, 'text', `Home page: the text for "${title}"`, 200) };
+  });
+
   const machines = list(from, 'machines', 'Products', 1, 60).map((m, i) => {
     const name = text(m, 'name', `Product ${i + 1}: the name`, 80);
     return {
@@ -80,6 +85,7 @@ export function checkContent(input, photoExists) {
       models: list(m, 'models', `${name}: models`, 0, 40).map(d => ({
         name: text(d, 'name', `${name}: a model name`, 120),
         text: text(d, 'text', `${name}: a model description`, 600),
+        img: d.img ? image(d, 'img', `${name}: a model`) : '',
       })),
     };
   });

@@ -1,10 +1,25 @@
 window.CONTENT = {
   "home": {
-    "heroTitle": "The right machine for your packaging.",
-    "heroText": "We supply UK companies with machines that make, print and pack. You deal directly with our family team in Bristol.",
+    "heroTitle": "Packaging and printing machines for UK manufacturers.",
+    "heroText": "We supply and support the machines that make bottles, film and bags, print packaging and pack it for delivery.",
     "finderTitle": "What do you need to do?",
-    "machinesTitle": "Machines we supply",
-    "machinesText": "Seven ranges from specialist European manufacturers, plus the sleeve storage we design and build ourselves.",
+    "facts": [
+      {
+        "title": "Family run since 2001",
+        "text": "You speak to Neil or Chris Bacon, the people who own and run the business."
+      },
+      {
+        "title": "Specialist European makers",
+        "text": "Machines from established manufacturers in Italy and Germany."
+      },
+      {
+        "title": "Support after installation",
+        "text": "We stay involved once your machine is installed and running."
+      }
+    ],
+    "makersTitle": "Manufacturers we supply",
+    "machinesTitle": "Find your machine",
+    "machinesText": "Eight ranges covering how packaging is made, printed and packed. Choose one to see the models.",
     "newsTitle": "Latest news",
     "customersTitle": "What our customers say",
     "teamTitle": "You deal with Neil or Chris",
@@ -16,12 +31,12 @@ window.CONTENT = {
       "link": "#machines"
     },
     {
-      "label": "News",
-      "link": "#news"
-    },
-    {
       "label": "Customers",
       "link": "#customers"
+    },
+    {
+      "label": "News",
+      "link": "#news"
     },
     {
       "label": "Our team",
@@ -84,19 +99,23 @@ window.CONTENT = {
       "models": [
         {
           "name": "Extrusion blow moulding",
-          "text": "For hollow parts in polyethylene, polypropylene, PVC and other polymers, in continuous or intermittent versions."
+          "text": "For hollow parts in polyethylene, polypropylene, PVC and other polymers, in continuous or intermittent versions.",
+          "img": "images/models/extrusion-blow-moulding.jpg"
         },
         {
           "name": "Injection blow moulding",
-          "text": "An accurate injection moulded neck, typically for small medical and single serve bottles."
+          "text": "An accurate injection moulded neck, typically for small medical and single serve bottles.",
+          "img": "images/models/mtm-170.jpg"
         },
         {
           "name": "Injection stretch blow moulding",
-          "text": "For the production of high quality containers."
+          "text": "For the production of high quality containers.",
+          "img": ""
         },
         {
           "name": "MEA-T40 all-electric accumulator head",
-          "text": "400 kN clamping force, 6 litre head and 90 mm extruder."
+          "text": "400 kN clamping force, 6 litre head and 90 mm extruder.",
+          "img": "images/magic-mea-t40.jpg"
         }
       ]
     },
@@ -110,19 +129,23 @@ window.CONTENT = {
       "models": [
         {
           "name": "POD Flex",
-          "text": "Five or seven extruders for thinner, stronger polyolefin film, including collation shrink and flexible packaging."
+          "text": "Five or seven extruders for thinner, stronger polyolefin film, including collation shrink and flexible packaging.",
+          "img": "images/models/pod-flex.jpg"
         },
         {
           "name": "Coex Flex 3 layer",
-          "text": "Compact three layer platforms with capacities from 100 to 1,000 kg an hour."
+          "text": "Compact three layer platforms with capacities from 100 to 1,000 kg an hour.",
+          "img": "images/models/coex-flex-3.jpg"
         },
         {
           "name": "Coex Flex 5, 7 and 9 layer",
-          "text": "Barrier film systems, including double and triple barrier structures."
+          "text": "Barrier film systems, including double and triple barrier structures.",
+          "img": "images/models/coex-flex-5-7-9.jpg"
         },
         {
           "name": "BO Series winders",
-          "text": "Winding designed to protect film quality before printing or converting."
+          "text": "Winding designed to protect film quality before printing or converting.",
+          "img": "images/models/bo-winder.jpg"
         }
       ]
     },
@@ -136,15 +159,18 @@ window.CONTENT = {
       "models": [
         {
           "name": "TS 1600",
-          "text": "Runs in line with extruders for bottom seal, side seal and shaped garment bags."
+          "text": "Runs in line with extruders for bottom seal, side seal and shaped garment bags.",
+          "img": "images/models/ts-1600.jpg"
         },
         {
           "name": "TS-RA 2000",
-          "text": "Reel to reel with automatic non-stop changeover."
+          "text": "Reel to reel with automatic non-stop changeover.",
+          "img": "images/models/ts-ra-2000.jpg"
         },
         {
           "name": "TSA-SHO 1040",
-          "text": "Refuse sacks and two or three lane shopping bags, with an automatic coreless winder."
+          "text": "Refuse sacks and two or three lane shopping bags, with an automatic coreless winder.",
+          "img": "images/models/tsa-sho-1040.jpg"
         }
       ]
     },
@@ -158,19 +184,23 @@ window.CONTENT = {
       "models": [
         {
           "name": "Easy bagging machine",
-          "text": "Bags a full quota of bottles in a sealed polythene tube and conveys it to the pallet."
+          "text": "Bags a full quota of bottles in a sealed polythene tube and conveys it to the pallet.",
+          "img": "images/models/easy-bagging.jpg"
         },
         {
           "name": "MPack 1000, 2000 and 3000",
-          "text": "Tray packing with a Cartesian robot, with no, one or two outgoing palletising stations."
+          "text": "Tray packing with a Cartesian robot, with no, one or two outgoing palletising stations.",
+          "img": "images/models/mpack.jpg"
         },
         {
           "name": "Double line depalletiser",
-          "text": "Feeds filling lines at 2 x 10,000 bottles an hour."
+          "text": "Feeds filling lines at 2 x 10,000 bottles an hour.",
+          "img": "images/models/depalletiser.jpg"
         },
         {
           "name": "Also available",
-          "text": "Tray formers, island robots and stretch hooders."
+          "text": "Tray formers, island robots and stretch hooders.",
+          "img": ""
         }
       ]
     },
@@ -184,19 +214,23 @@ window.CONTENT = {
       "models": [
         {
           "name": "GTSleeve HQ Speed",
-          "text": "Light, robust plate mounting sleeve in all diameters and lengths."
+          "text": "Light, robust plate mounting sleeve in all diameters and lengths.",
+          "img": "images/models/gtsleeve-hq-speed.jpg"
         },
         {
           "name": "GTBig Sleeve",
-          "text": "Lengths up to 3,150 mm and diameters up to 590 mm."
+          "text": "Lengths up to 3,150 mm and diameters up to 590 mm.",
+          "img": "images/models/gtbig-sleeve.jpg"
         },
         {
           "name": "EleFlex and EasyBlock",
-          "text": "Seamless photopolymer sleeves, and joined sleeves for print widths over 1,650 mm."
+          "text": "Seamless photopolymer sleeves, and joined sleeves for print widths over 1,650 mm.",
+          "img": "images/models/eleflex.jpg"
         },
         {
           "name": "GTBridge and GTAnilox",
-          "text": "Bridge sleeves in aluminium or resin, and light anilox sleeves for ceramic coating."
+          "text": "Bridge sleeves in aluminium or resin, and light anilox sleeves for ceramic coating.",
+          "img": "images/models/gtbridge.jpg"
         }
       ]
     },
@@ -210,15 +244,18 @@ window.CONTENT = {
       "models": [
         {
           "name": "INObridge CP",
-          "text": "Pneumatic bridge adapters for printing at up to 800 m a minute."
+          "text": "Pneumatic bridge adapters for printing at up to 800 m a minute.",
+          "img": "images/models/inobridge-cp.jpg"
         },
         {
           "name": "INObridge CH",
-          "text": "Hydraulic bridge adapters suitable for machines from all manufacturers."
+          "text": "Hydraulic bridge adapters suitable for machines from all manufacturers.",
+          "img": "images/models/inobridge-ch.jpg"
         },
         {
           "name": "INOpin and INOlock",
-          "text": "Registration between mandrel and adapter, with a replaceable part to limit downtime."
+          "text": "Registration between mandrel and adapter, with a replaceable part to limit downtime.",
+          "img": "images/models/inopin.jpg"
         }
       ]
     },
@@ -232,15 +269,18 @@ window.CONTENT = {
       "models": [
         {
           "name": "Basic unit",
-          "text": "Holds 200 sleeves in a frame 4 m long, 3 m wide and 3.5 m high."
+          "text": "Holds 200 sleeves in a frame 4 m long, 3 m wide and 3.5 m high.",
+          "img": "images/models/storage-basic.jpg"
         },
         {
           "name": "Expanded systems",
-          "text": "Layouts for 400, 600, 800 and 1,000 sleeves."
+          "text": "Layouts for 400, 600, 800 and 1,000 sleeves.",
+          "img": "images/models/storage-expanded.jpg"
         },
         {
           "name": "Bespoke designs",
-          "text": "Two storey, enclosed and load bearing mezzanine systems for difficult spaces."
+          "text": "Two storey, enclosed and load bearing mezzanine systems for difficult spaces.",
+          "img": "images/models/storage-bespoke.jpg"
         }
       ]
     },
@@ -254,19 +294,23 @@ window.CONTENT = {
       "models": [
         {
           "name": "GLM manual washing cabin",
-          "text": "For anilox rollers, plates, trays and pails."
+          "text": "For anilox rollers, plates, trays and pails.",
+          "img": "images/models/glm.jpg"
         },
         {
           "name": "AV solvent and water reclaimer",
-          "text": "Distillation with a removable tank, with ATEX options for Zone 1 and Zone 2."
+          "text": "Distillation with a removable tank, with ATEX options for Zone 1 and Zone 2.",
+          "img": "images/models/av.jpg"
         },
         {
           "name": "MAV automatic recovery plant",
-          "text": "Automatic solvent recovery with active and passive safety devices."
+          "text": "Automatic solvent recovery with active and passive safety devices.",
+          "img": "images/models/mav.jpg"
         },
         {
           "name": "CVP pail crusher",
-          "text": "Reduces used cans to a fraction of their original volume."
+          "text": "Reduces used cans to a fraction of their original volume.",
+          "img": "images/models/cvp.jpg"
         }
       ]
     }
@@ -320,6 +364,29 @@ window.CONTENT = {
       ]
     },
     {
+      "id": "alert-packaging-second-system",
+      "title": "A second sleeve storage system for Alert Packaging",
+      "date": "",
+      "img": "images/alert-packaging.jpg",
+      "short": "“A repeat customer says it all,” says director Justin Burke.",
+      "body": [
+        "Having previously supplied a sleeve storage system to Alert Packaging, we were delighted to be asked to supply a new one to meet the needs of the business.",
+        "Justin Burke, Director at Alert Packaging, said: “This is our second sleeve storage system from NB Equipment. A repeat customer says it all. We were satisfied with the first system to buy a second system, and now we are prepared to recommend NB Equipment.”"
+      ]
+    },
+    {
+      "id": "north-america-sleeve-storage",
+      "title": "Sleeve storage installed in North America",
+      "date": "",
+      "img": "images/north-america-storage.jpg",
+      "short": "The client’s plate mounters find sleeves much easier to store and retrieve.",
+      "body": [
+        "We recently completed a sleeve storage installation in North America, and our client told us what it has changed for them.",
+        "“Our plate mounters love this style of rack compared to our old style and we still have some in use. They wish we could replace all our older sleeve racks with this style. The great thing about it is that the sleeves are much easier to store and retrieve.”",
+        "“The modular feature is great as we increase our inventory we can add on more storage locations.”"
+      ]
+    },
+    {
       "id": "tungate-sleeve-storage",
       "title": "Bespoke sleeve storage for Tungate",
       "date": "",
@@ -368,6 +435,14 @@ window.CONTENT = {
       "role": "Engineering Manager, Berry Global Rushden"
     },
     {
+      "id": "primepac",
+      "company": "PrimePac",
+      "logo": "images/customer-primepac.png",
+      "text": "As the UK distributor for Magic Blow Moulding Machines, they have provided both a pre and post sales service in a speedy, informative and efficient manner.",
+      "who": "EJ Rath",
+      "role": "Managing Director, PrimePac"
+    },
+    {
       "id": "werit",
       "company": "Werit",
       "logo": "images/customer-werit.png",
@@ -390,6 +465,14 @@ window.CONTENT = {
       "text": "No task is too big for them to go that extra mile to help their customers.",
       "who": "Stephen King",
       "role": "Print and Conversion Manager, Bischof and Klein (UK)"
+    },
+    {
+      "id": "gwalia",
+      "company": "Gwalia Healthcare",
+      "logo": "images/customer-gwalia.png",
+      "text": "You will find that nothing is too much trouble (for Neil and Chris) and all queries are always responded to in a timely manner.",
+      "who": "Rod Parker",
+      "role": "Managing Director, Gwalia Healthcare"
     }
   ],
   "team": [
