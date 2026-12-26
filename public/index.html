@@ -5,12 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NB Equipment | Packaging and printing machinery suppliers, UK</title>
 <meta name="description" content="Packaging and printing machines for UK manufacturers: blow moulding, blown film, bag making, palletising, flexo sleeves and solvent recovery. Family run in Bristol since 2001.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NB Equipment">
+<meta property="og:title" content="NB Equipment | Packaging and printing machinery suppliers, UK">
+<meta property="og:description" content="Packaging and printing machines for UK manufacturers. Family run in Bristol since 2001.">
 <meta name="theme-color" content="#cc0033">
 <link rel="icon" type="image/png" href="images/logo-red.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&amp;display=swap">
 <link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NB Equipment","legalName":"NB Equipment Limited","description":"Supplier of packaging and printing machinery to UK manufacturers.","foundingDate":"2001","telephone":"+44 117 382 8922","address":{"@type":"PostalAddress","addressLocality":"Bristol","addressCountry":"GB"},"areaServed":"GB"}</script>
 </head>
 <body>
 <svg hidden>
@@ -25,7 +30,7 @@
     <div class="bar-row">
       <a class="brand" href="#top" aria-label="NB Equipment home"><img src="images/logo-red.png" alt="NB Equipment" width="81" height="40"></a>
       <nav class="links" id="links" aria-label="Main"></nav>
-      <a class="navl phone navphone" data-phone></a>
+      <a class="navl phone navphone" data-phone href="tel:+441173828922">0117 382 8922</a>
       <button class="cta" type="button" data-enquire>Enquire</button>
       <button class="burger navl" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
@@ -40,8 +45,8 @@
     <div class="hero-shade"></div>
     <div class="hero-in">
       <div class="hero-copy">
-        <h1 data-text="home.heroTitle"></h1>
-        <p data-text="home.heroText"></p>
+        <h1 data-text="home.heroTitle">Specialist machinery and equipment for the packaging and printing industries.</h1>
+        <p data-text="home.heroText">We help UK companies make, print and pack, with machines from established European manufacturers and a family team that stays involved after installation.</p>
         <div class="hero-act"><button class="cta" type="button" data-enquire>Send an enquiry</button><a class="cta clear" href="#machines">See all machines</a></div>
       </div>
       <div class="gap"><img class="herom" src="images/inometa-mandrels.jpg" alt=""></div>
@@ -114,7 +119,7 @@
   <div class="dark foot">
     <div class="wrap foot-top">
       <h2 data-text="footer.title"></h2>
-      <div class="foot-act"><button class="cta inv" type="button" data-enquire>Send an enquiry</button><a class="foot-tel" data-phone></a></div>
+      <div class="foot-act"><button class="cta inv" type="button" data-enquire>Send an enquiry</button><a class="foot-tel" data-phone href="tel:+441173828922">0117 382 8922</a></div>
     </div>
   </div>
   <div class="dark foot-base">
@@ -122,11 +127,11 @@
       <div class="foot-brand">
         <img src="images/logo-white.png" alt="NB Equipment" width="106" height="52">
         <p data-text="footer.company"></p>
-        <a data-phone></a>
+        <a data-phone href="tel:+441173828922">0117 382 8922</a>
       </div>
       <nav aria-labelledby="foot-m"><h3 id="foot-m">Machines</h3><ul class="two" id="foot-machines"></ul></nav>
-      <nav aria-labelledby="foot-e"><h3 id="foot-e">Explore</h3><ul id="foot-menu"></ul></nav>
-      <nav aria-labelledby="foot-l" id="foot-more"><h3 id="foot-l">More</h3><ul id="foot-links"></ul></nav>
+      <nav aria-labelledby="foot-e"><h3 id="foot-e">About us</h3><ul id="foot-menu"></ul></nav>
+      <nav aria-labelledby="foot-l" id="foot-more"><h3 id="foot-l">Useful links</h3><ul id="foot-links"></ul></nav>
     </div>
   </div>
 </footer>
@@ -140,6 +145,9 @@
     <!-- Sent to /enquiry and kept by src/site.js. See "Enquiries" in README.md. -->
     <form id="enquiry-form">
       <fieldset class="fld pick"><legend>What are you interested in?</legend><div id="about"></div></fieldset>
+      <p class="asking" id="asking" hidden></p>
+      <label class="fld">Type of enquiry<select name="type"><option>New equipment</option><option>Replacing equipment we have</option><option>Support with equipment we have</option><option>Technical advice</option><option>Something else</option></select></label>
+      <input type="hidden" name="model" id="model">
       <label class="fld">What do you need to make or package?<textarea name="need" rows="3" maxlength="3000" required></textarea></label>
       <div class="fields">
         <label class="fld">Your name<input name="name" autocomplete="name" maxlength="100" required></label>
@@ -156,7 +164,7 @@
       <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#22262a"/><path d="M18 31l8 8 16-18" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h3 class="sent-h">Thank you. We have your enquiry.</h3>
       <p id="sent-text"></p>
-      <p>If it is urgent, call <a data-phone></a>.</p>
+      <p>If it is urgent, call <a data-phone href="tel:+441173828922">0117 382 8922</a>.</p>
       <button class="cta" type="button" id="done">Back to the website</button>
     </div>
   </div>

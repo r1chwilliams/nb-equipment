@@ -1,7 +1,7 @@
 window.CONTENT = {
   "home": {
-    "heroTitle": "Packaging and printing machines for UK manufacturers.",
-    "heroText": "We supply and support the machines that make bottles, film and bags, print packaging and pack it for delivery.",
+    "heroTitle": "Specialist machinery and equipment for the packaging and printing industries.",
+    "heroText": "We help UK companies make, print and pack, with machines from established European manufacturers and a family team that stays involved after installation.",
     "finderTitle": "What do you need to do?",
     "facts": [
       {
@@ -96,6 +96,8 @@ window.CONTENT = {
       "img": "images/blow-moulding.jpg",
       "line": "For bottles, containers and hollow plastic parts.",
       "intro": "Machines that turn polymer into bottles, containers and hollow parts, including all-electric models that run without hydraulic oil.",
+      "uses": "Bottles and containers\nMedical and single serve bottles\nLarge hollow plastic parts",
+      "makerText": "Magic has more than 50 years of experience, and more than 15 years developing all-electric machines.",
       "models": [
         {
           "name": "Extrusion blow moulding",
@@ -126,6 +128,8 @@ window.CONTENT = {
       "img": "images/blown-film.jpg",
       "line": "Three to nine layer lines for shrink, flexible and barrier film.",
       "intro": "Blown film extrusion lines from a manufacturer that has specialised in them since 1961.",
+      "uses": "Collation shrink film\nFlexible packaging film\nBarrier film",
+      "makerText": "Macchi has specialised in blown film since 1961, when it patented its first two layer coextrusion die.",
       "models": [
         {
           "name": "POD Flex",
@@ -156,6 +160,8 @@ window.CONTENT = {
       "img": "images/bag-making.jpg",
       "line": "For carrier bags, refuse sacks, garment bags and more.",
       "intro": "Machines for bottom seal, side seal, star seal and shaped bags, working in line with an extruder or reel to reel.",
+      "uses": "Carrier and shopping bags\nRefuse sacks\nGarment bags",
+      "makerText": "Amutec is part of the In.Pack Machinery Group in Italy, which specialises in bag making.",
       "models": [
         {
           "name": "TS 1600",
@@ -181,6 +187,8 @@ window.CONTENT = {
       "img": "images/palletising.jpg",
       "line": "Bagging, tray packing and palletising for bottles.",
       "intro": "Equipment that takes bottles and containers from the moulding machine to the finished pallet.",
+      "uses": "Bagging finished bottles\nPacking and palletising trays\nFeeding filling lines",
+      "makerText": "Magic Besana is part of the Magic MP group, so your moulding and packing equipment can come from the same group.",
       "models": [
         {
           "name": "Easy bagging machine",
@@ -211,6 +219,8 @@ window.CONTENT = {
       "img": "images/flexo-sleeves.jpg",
       "line": "Plate mounting, seamless, bridge and anilox sleeves.",
       "intro": "Sleeves that let you prepare the next print job while the current one is still running.",
+      "uses": "Mounting printing plates\nSeamless printing\nWide print formats",
+      "makerText": "Tamburini makes the full GT range of flexographic sleeves, from plate mounting to anilox.",
       "models": [
         {
           "name": "GTSleeve HQ Speed",
@@ -241,6 +251,8 @@ window.CONTENT = {
       "img": "images/inometa-mandrels.jpg",
       "line": "Carbon fibre bridge adapters for fast print job changes.",
       "intro": "Lightweight carbon fibre adapters for quick job changes and high production speeds.",
+      "uses": "Frequent print job changes\nHigh speed flexographic printing\nAccurate print registration",
+      "makerText": "Inometa develops and makes lightweight aluminium and carbon fibre parts for the film, paper, printing and packaging industries.",
       "models": [
         {
           "name": "INObridge CP",
@@ -266,6 +278,8 @@ window.CONTENT = {
       "img": "images/sleeve-storage.jpg",
       "line": "Our own space-saving racking, from 200 sleeves up.",
       "intro": "Our own sliding rack system. It is quick to install, and you can add to it as your sleeve stock grows.",
+      "uses": "Growing sleeve collections\nTight or awkward spaces\nQuicker sleeve handling",
+      "makerText": "We design, build and install this system ourselves, with installations in the UK and North America.",
       "models": [
         {
           "name": "Basic unit",
@@ -291,6 +305,8 @@ window.CONTENT = {
       "img": "images/solvent-recovery.jpg",
       "line": "Parts washing, distillation and waste compaction.",
       "intro": "Equipment that cleans print parts and recovers used solvent, so you buy and dispose of less.",
+      "uses": "Cleaning anilox rollers and plates\nRecovering used solvent\nCrushing used cans and pails",
+      "makerText": "IRAC designs and makes washing and solvent recovery equipment, with ATEX options for hazardous areas.",
       "models": [
         {
           "name": "GLM manual washing cabin",

@@ -82,6 +82,8 @@ export function checkContent(input, photoExists) {
       img: image(m, 'img', name),
       line: text(m, 'line', `${name}: the one-line summary`, 160),
       intro: text(m, 'intro', `${name}: the introduction`, 600),
+      uses: text(m, 'uses', `${name}: the typical uses`, 300, false),
+      makerText: text(m, 'makerText', `${name}: the text about the manufacturer`, 400, false),
       models: list(m, 'models', `${name}: models`, 0, 40).map(d => ({
         name: text(d, 'name', `${name}: a model name`, 120),
         text: text(d, 'text', `${name}: a model description`, 600),

@@ -6,7 +6,7 @@
   const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const home = $('home'), page = $('page'), bar = $('bar'), menu = $('menu'), burger = $('burger'), dialog = $('enquiry');
-  const homeTitle = document.title;
+  const homeTitle = document.title, about = document.querySelector('meta[name=description]'), homeAbout = about.content;
 
   /* ---------- Text, menu and footer ---------- */
 
@@ -24,7 +24,7 @@
   menu.innerHTML = menuLinks + `<a class="navl" href="${esc(tel)}">Call ${esc(FOOTER.phone)}</a>`;
   const items = links => links.map(l => `<li><a href="${esc(l.link)}">${esc(l.label)}</a></li>`).join('');
   $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#/machines/' + m.id })));
-  $('foot-menu').innerHTML = items(MENU);
+  $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
   $('foot-links').innerHTML = items(FOOTER.links);
   $('foot-more').hidden = !FOOTER.links.length;
   const privacy = FOOTER.links.find(l => /privacy/i.test(l.label));
@@ -49,7 +49,7 @@
   $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
   $('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
   $('facts').hidden = !HOME.facts.length;
-  $('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="#/machines/${m.id}"><div class="zoom"><img src="${m.img}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span><span class="by">${esc(m.maker)}</span></a>`).join('');
+  $('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="#/machines/${m.id}"><div class="zoom"><img src="${m.img}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span><span class="by">${esc(m.maker)}</span><span class="view">View details</span></a>`).join('');
 
   // One entry for each manufacturer, apart from NB Equipment itself. "Magic MP, Italy" is shown as a name and a place.
   const makers = new Map();
@@ -84,17 +84,19 @@
   const machinePage = m => {
     const next = MACHINES[(MACHINES.indexOf(m) + 1) % MACHINES.length];
     return `<section class="m-hero dark"><div class="wrap m-in"><div class="m-copy">
-      <a class="more" href="#machines">Back to all machines</a><h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><p class="m-by">Made by ${esc(m.maker)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div>
-      <div class="m-photo"><img src="${m.img}" alt="${esc(m.name)}"></div></div></section>
+      <a class="more" href="#machines">Back to all machines</a><h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div>
+      <div class="m-photo"><img src="${m.img}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
+      <section class="m-about"><div class="wrap">${m.uses ? `<div><h2>Typical uses</h2><ul>${m.uses.split('\n').filter(u => u.trim()).map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>` : ''}
+      <div><h2>Made by ${esc(m.maker)}</h2>${m.makerText ? `<p>${esc(m.makerText)}</p>` : ''}</div></div></section>
       ${m.models.length ? `<section class="band white"><div class="wrap"><h2 class="h2">What we supply</h2><p class="lede">Supplied and supported in the UK by NB Equipment.</p>
-      <ul class="models">${m.models.map(d => `<li>${d.img ? `<img src="${d.img}" alt="" loading="lazy">` : ''}<div><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p></div></li>`).join('')}</ul></div></section>` : ''}
+      <ul class="models">${m.models.map(d => `<li>${d.img ? `<img src="${d.img}" alt="${esc(d.name)}" loading="lazy">` : ''}<div><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><button class="more" type="button" data-enquire="${esc(d.name)}" aria-label="Enquire about ${esc(d.name)}">Enquire ${arrow()}</button></div></li>`).join('')}</ul></div></section>` : ''}
       <section class="m-next"><div class="wrap"><a class="row" href="#/machines/${next.id}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
   };
 
   const newsPage = () => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${NEWS.map(n =>
     `<a class="card tile" href="#/news/${n.id}"><div class="zoom"><img src="${n.img}" alt=""></div>${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
-  const storyPage = n => `<div class="story"><article><a class="more" href="#/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="${n.img}" alt="">
+  const storyPage = n => `<div class="story"><article><a class="more" href="#/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="${n.img}" alt="${esc(n.title)}">
     <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Talk to us about a project</button></div></article></div>`;
 
   /* ---------- Navigation ---------- */
@@ -103,8 +105,8 @@
   function read(hash) {
     const [, kind, id] = hash.match(/^#\/(machines|news)(?:\/([\w-]+))?$/) || [];
     const item = id && (kind === 'news' ? NEWS : MACHINES).find(x => x.id === id);
-    if (item) return { key: hash, title: item.name || item.title, html: kind === 'news' ? storyPage(item) : machinePage(item) };
-    if (kind === 'news' && !id) return { key: hash, title: 'News', html: newsPage() };
+    if (item) return { key: hash, title: item.name || item.title, about: item.intro || item.short, html: kind === 'news' ? storyPage(item) : machinePage(item) };
+    if (kind === 'news' && !id) return { key: hash, title: 'News', about: 'Orders, installations and machine news from NB Equipment.', html: newsPage() };
     return { key: 'home', section: /^#[\w-]+$/.test(hash) ? hash.slice(1) : '' };
   }
 
@@ -117,6 +119,7 @@
     home.hidden = !isHome;
     page.hidden = isHome;
     page.innerHTML = isHome ? '' : to.html;
+    about.content = isHome ? homeAbout : to.about;
     document.title = isHome ? homeTitle : to.title + ' | NB Equipment';
   }
 
@@ -181,6 +184,10 @@
       closeMenu();
       const machine = MACHINES.find(m => location.hash === '#/machines/' + m.id);
       for (const choice of form.elements.machine) choice.checked = Boolean(machine) && choice.value === machine.name;
+      const model = ask.dataset.enquire;
+      $('model').value = model;
+      $('asking').textContent = `You are asking about: ${model}`;
+      $('asking').hidden = !model;
       form.hidden = false;
       sent.hidden = true;
       $('problem').hidden = true;
@@ -190,6 +197,8 @@
   $('close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
+  // The model only makes sense with its own range.
+  $('about').addEventListener('change', () => { $('model').value = ''; $('asking').hidden = true; });
   $('done').addEventListener('click', () => dialog.close());
 
   form.addEventListener('submit', async e => {

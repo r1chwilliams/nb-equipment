@@ -409,10 +409,12 @@
         text('Made by', item, 'maker', 100, { note: 'For example: Magic MP, Italy. Also listed under the manufacturers on the home page.' }),
         text('One-line summary', item, 'line', 160, { note: 'Shown under the product’s photo on the home page.' }),
         text('Introduction', item, 'intro', 600, { area: true, note: 'Shown at the top of the product’s own page.' }),
+        text('Typical uses', item, 'uses', 300, { area: true, note: 'Optional. Put each use on its own line.' }),
+        text('About the manufacturer', item, 'makerText', 400, { area: true, note: 'Optional. One or two sentences.' }),
         photo('Photo', item, 'img')),
       box('Models', parts(item.models, 'model', m => [text('Model', m, 'name', 120), text('Description', m, 'text', 600, { area: true }), photo('Photo (optional)', m, 'img', { optional: true })], () => ({ name: '', text: '', img: '' }), 40, true))];
     return [
-      head('Products', 'In the order they appear on the home page.', button('Add a product', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', models: [] }, 'product'), true)),
+      head('Products', 'In the order they appear on the home page.', button('Add a product', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', uses: '', makerText: '', models: [] }, 'product'), true)),
       entries('machines', 'name', 'img', m => m.maker, { min: 1, onremove: m => { doc.needs = doc.needs.filter(n => n.machine !== m.id); dropLinks('#/machines/' + m.id); } }),
     ];
   }
@@ -470,7 +472,7 @@
     const draw = ({ enquiries, emailOn }) => wrap.replaceChildren(
       ...(emailOn ? [] : [h('p', { className: 'notice' }, 'Enquiries are kept here but not emailed to you yet. The README in the website’s GitHub repository explains how to turn email on.')]),
       ...(enquiries.length ? enquiries.map(q => box(q.company ? `${q.name}, ${q.company}` : q.name,
-        h('p', { className: 'hint' }, [new Date(q.received).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }), q.machine, emailOn && !q.emailed ? 'Not emailed' : ''].filter(Boolean).join(' · ')),
+        h('p', { className: 'hint' }, [new Date(q.received).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }), [q.machine, q.model].filter(Boolean).join(', '), q.type, emailOn && !q.emailed ? 'Not emailed' : ''].filter(Boolean).join(' · ')),
         h('p', { className: 'message' }, q.need),
         h('div', { className: 'row' },
           h('a', { className: 'btn', href: `mailto:${encodeURIComponent(q.email)}` }, q.email),
