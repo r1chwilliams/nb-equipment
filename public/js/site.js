@@ -6,7 +6,7 @@
   const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const home = $('home'), page = $('page'), bar = $('bar'), menu = $('menu'), burger = $('burger'), dialog = $('enquiry');
-  const homeTitle = document.title;
+  const homeTitle = document.title, about = document.querySelector('meta[name=description]'), homeAbout = about.content;
 
   /* ---------- Text, menu and footer ---------- */
 
@@ -22,7 +22,13 @@
   const menuLinks = MENU.map(l => `<a class="navl" href="${esc(l.link)}">${esc(l.label)}</a>`).join('');
   $('links').innerHTML = menuLinks;
   menu.innerHTML = menuLinks + `<a class="navl" href="${esc(tel)}">Call ${esc(FOOTER.phone)}</a>`;
-  $('foot-base').insertAdjacentHTML('beforeend', FOOTER.links.map(l => `<a href="${esc(l.link)}">${esc(l.label)}</a>`).join(''));
+  const items = links => links.map(l => `<li><a href="${esc(l.link)}">${esc(l.label)}</a></li>`).join('');
+  $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#/machines/' + m.id })));
+  $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
+  $('foot-links').innerHTML = items(FOOTER.links);
+  $('foot-more').hidden = !FOOTER.links.length;
+  const privacy = FOOTER.links.find(l => /privacy/i.test(l.label));
+  if (privacy) $('privacy').innerHTML = ` <a href="${esc(privacy.link)}" target="_blank" rel="noopener">Read our privacy policy</a>.`;
 
   /* ---------- Home page ---------- */
 
@@ -34,13 +40,6 @@
     $('matched').innerHTML = `<div class="match swap"><img src="${m.img}" alt=""><div class="match-t"><strong>${esc(m.name)}</strong>Made by ${esc(m.maker)}</div><a class="cta" href="#/machines/${m.id}">See machines ${arrow()}</a></div>`;
   }
 
-  function showPreview(id) {
-    const m = MACHINES.find(x => x.id === id);
-    for (const el of [...$('rows').children, ...$('preview-photos').children]) el.dataset.on = el.dataset.id === id;
-    $('preview-maker').textContent = 'Made by ' + m.maker;
-    $('preview-line').textContent = m.line;
-  }
-
   function showQuote(id) {
     const q = QUOTES.find(x => x.id === id);
     for (const b of $('logos').children) b.setAttribute('aria-pressed', b.dataset.id === id);
@@ -48,10 +47,20 @@
   }
 
   $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
-  $('rows').innerHTML = MACHINES.map(m => `<a class="row" href="#/machines/${m.id}" data-id="${m.id}"><img class="rowi" src="${m.img}" alt="" loading="lazy"><span class="rown">${esc(m.name)}</span>${arrow(20)}</a>`).join('');
-  $('preview-photos').innerHTML = MACHINES.map(m => `<img src="${m.img}" alt="" data-id="${m.id}">`).join('');
+  $('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
+  $('facts').hidden = !HOME.facts.length;
+  $('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="#/machines/${m.id}"><div class="zoom"><img src="${m.img}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span><span class="by">${esc(m.maker)}</span><span class="view">View details</span></a>`).join('');
+
+  // One entry for each manufacturer, apart from NB Equipment itself. "Magic MP, Italy" is shown as a name and a place.
+  const makers = new Map();
+  for (const m of MACHINES) if (!/^NB Equipment\b/i.test(m.maker) && !makers.has(m.maker)) makers.set(m.maker, m);
+  $('makers').innerHTML = [...makers].map(([maker, m]) => {
+    const [name, ...rest] = maker.split(', ');
+    return `<li><a href="#/machines/${m.id}" aria-label="${esc(maker)}: ${esc(m.name)}"><strong>${esc(name)}</strong>${esc(rest.join(', '))}</a></li>`;
+  }).join('');
+  $('makers-box').hidden = !makers.size;
   $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.company)} says"><img src="${q.logo}" alt=""></button>`).join('');
-  $('about').insertAdjacentHTML('beforeend', MACHINES.map(m => `<option>${esc(m.name)}</option>`).join(''));
+  $('about').innerHTML = [...MACHINES.map(m => m.name), 'Not sure yet'].map(name => `<label><input type="radio" name="machine" value="${esc(name)}" required><span>${esc(name)}</span></label>`).join('');
 
   $('team').insertAdjacentHTML('beforeend', TEAM.map(p => `<div class="card"><div class="zoom r28"><img src="${p.img}" alt="${esc(p.name)}" loading="lazy"></div><div><div class="person">${esc(p.name)}</div><div class="muted">${esc(p.role)}</div></div></div>`).join(''));
 
@@ -67,26 +76,27 @@
   const pick = (box, show) => $(box).addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
   pick('needs', showNeed);
   pick('logos', showQuote);
-  for (const type of ['mouseover', 'focusin']) $('rows').addEventListener(type, e => { const r = e.target.closest('.row'); if (r && r.dataset.on !== 'true') showPreview(r.dataset.id); });
   if (NEEDS.length) showNeed(NEEDS[0].machine);
-  showPreview(MACHINES[0].id);
   if (QUOTES.length) showQuote(QUOTES[0].id);
 
   /* ---------- Other pages ---------- */
 
   const machinePage = m => {
     const next = MACHINES[(MACHINES.indexOf(m) + 1) % MACHINES.length];
-    return `<section class="m-hero"><img class="fill" src="${m.img}" alt="${esc(m.name)}"><div class="m-in"><div class="glass m-card" data-glass>
-      <a class="more" href="#machines">Back to all machines</a><h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div></div></section>
-      <section class="m-list"><div class="wrap m-grid"><div><h2>What we supply</h2><p>Made by ${esc(m.maker)}. Supplied and supported in the UK by NB Equipment.</p></div>
-      <dl>${m.models.map(d => `<div><dt>${esc(d.name)}</dt><dd>${esc(d.text)}</dd></div>`).join('')}</dl></div></section>
-      <section class="m-next"><div class="wrap"><a class="row" data-on="true" href="#/machines/${next.id}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
+    return `<section class="m-hero dark"><div class="wrap m-in"><div class="m-copy">
+      <a class="more" href="#machines">Back to all machines</a><h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div>
+      <div class="m-photo"><img src="${m.img}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
+      <section class="m-about"><div class="wrap">${m.uses ? `<div><h2>Typical uses</h2><ul>${m.uses.split('\n').filter(u => u.trim()).map(u => `<li>${esc(u)}</li>`).join('')}</ul></div>` : ''}
+      <div><h2>Made by ${esc(m.maker)}</h2>${m.makerText ? `<p>${esc(m.makerText)}</p>` : ''}</div></div></section>
+      ${m.models.length ? `<section class="band white"><div class="wrap"><h2 class="h2">What we supply</h2><p class="lede">Supplied and supported in the UK by NB Equipment.</p>
+      <ul class="models">${m.models.map(d => `<li>${d.img ? `<img src="${d.img}" alt="${esc(d.name)}" loading="lazy">` : ''}<div><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><button class="more" type="button" data-enquire="${esc(d.name)}" aria-label="Enquire about ${esc(d.name)}">Enquire ${arrow()}</button></div></li>`).join('')}</ul></div></section>` : ''}
+      <section class="m-next"><div class="wrap"><a class="row" href="#/machines/${next.id}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
   };
 
   const newsPage = () => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${NEWS.map(n =>
     `<a class="card tile" href="#/news/${n.id}"><div class="zoom"><img src="${n.img}" alt=""></div>${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
-  const storyPage = n => `<div class="story"><article><a class="more" href="#/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="${n.img}" alt="">
+  const storyPage = n => `<div class="story"><article><a class="more" href="#/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="${n.img}" alt="${esc(n.title)}">
     <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Talk to us about a project</button></div></article></div>`;
 
   /* ---------- Navigation ---------- */
@@ -95,8 +105,8 @@
   function read(hash) {
     const [, kind, id] = hash.match(/^#\/(machines|news)(?:\/([\w-]+))?$/) || [];
     const item = id && (kind === 'news' ? NEWS : MACHINES).find(x => x.id === id);
-    if (item) return { key: hash, title: item.name || item.title, html: kind === 'news' ? storyPage(item) : machinePage(item) };
-    if (kind === 'news' && !id) return { key: hash, title: 'News', html: newsPage() };
+    if (item) return { key: hash, title: item.name || item.title, about: item.intro || item.short, html: kind === 'news' ? storyPage(item) : machinePage(item) };
+    if (kind === 'news' && !id) return { key: hash, title: 'News', about: 'Orders, installations and machine news from NB Equipment.', html: newsPage() };
     return { key: 'home', section: /^#[\w-]+$/.test(hash) ? hash.slice(1) : '' };
   }
 
@@ -109,6 +119,7 @@
     home.hidden = !isHome;
     page.hidden = isHome;
     page.innerHTML = isHome ? '' : to.html;
+    about.content = isHome ? homeAbout : to.about;
     document.title = isHome ? homeTitle : to.title + ' | NB Equipment';
   }
 
@@ -139,8 +150,8 @@
     if (!document.startViewTransition || still()) return change();
 
     // The photo that was clicked grows into the photo at the top of the next page.
-    const photo = link && (link.closest('#rows') ? $('preview') : link.querySelector('.zoom'));
-    const old = page.querySelector('.m-hero .fill, .story-img');
+    const photo = link && (link.querySelector('.zoom'));
+    const old = page.querySelector('.m-photo, .story-img');
     if (photo && photo.offsetParent) {
       if (old) old.style.viewTransitionName = 'none';
       photo.style.viewTransitionName = 'hero';
@@ -172,21 +183,52 @@
     if (ask) {
       closeMenu();
       const machine = MACHINES.find(m => location.hash === '#/machines/' + m.id);
-      $('about').value = machine ? machine.name : 'Not sure yet';
+      for (const choice of form.elements.machine) choice.checked = Boolean(machine) && choice.value === machine.name;
+      const model = ask.dataset.enquire;
+      $('model').value = model;
+      $('asking').textContent = `You are asking about: ${model}`;
+      $('asking').hidden = !model;
       form.hidden = false;
       sent.hidden = true;
+      $('problem').hidden = true;
       dialog.showModal();
     }
   });
   $('close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
-  // Not connected yet: this only shows the confirmation. See "Enquiry form" in README.md.
-  form.addEventListener('submit', e => {
+  // The model only makes sense with its own range.
+  $('about').addEventListener('change', () => { $('model').value = ''; $('asking').hidden = true; });
+  $('done').addEventListener('click', () => dialog.close());
+
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    form.hidden = true;
-    sent.hidden = false;
-    sent.focus();
+    const send = form.querySelector('.send'), problem = $('problem'), values = Object.fromEntries(new FormData(form));
+    if (send.disabled) return;
+    problem.hidden = true;
+    send.disabled = true;
+    send.textContent = 'Sending…';
+    try {
+      const res = await fetch('enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(values) });
+      const answer = await res.json().catch(() => ({}));
+      if (!res.ok || !answer.received) throw Object.assign(new Error(answer.error || ''), { explained: Boolean(answer.error) });
+      $('sent-text').textContent = `Someone from our team will reply to ${values.email}.`;
+      form.reset();
+      form.hidden = true;
+      sent.hidden = false;
+      sent.focus();
+    } catch (err) {
+      problem.textContent = err.explained ? err.message : `Your enquiry was not sent. Try again, or call us on ${FOOTER.phone}.`;
+      problem.hidden = false;
+    }
+    send.disabled = false;
+    send.textContent = 'Send enquiry';
+  });
+
+  $('skip').addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    (home.hidden ? page : home).focus();
   });
 
   document.addEventListener('pointermove', e => {

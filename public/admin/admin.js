@@ -1,7 +1,7 @@
 // The admin screens. They edit a copy of the website's content, and "Publish" sends it to the server to be checked and saved.
 (() => {
   const app = document.getElementById('app'), toastBox = document.getElementById('toast');
-  let csrf = '', version = '', doc = null, saved = '', view = 'news', item = null, status, publishButton;
+  let csrf = '', version = '', doc = null, saved = '', view = 'enquiries', item = null, status, publishButton;
 
   /* ---------- Small helpers ---------- */
 
@@ -258,14 +258,15 @@
     return h('label', { className: 'fld' }, label, field);
   }
 
-  function photo(label, on, key, { logo = false } = {}) {
+  function photo(label, on, key, { logo = false, optional = false } = {}) {
     const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
     const wrap = h('div', { className: logo ? 'photo logos' : 'photo' });
     const set = path => { on[key] = path; changed(); draw(); };
     const upload = button('Upload', () => file.click());
     const draw = () => wrap.replaceChildren(
       on[key] ? h('img', { src: src(on[key]), alt: 'Current ' + label.toLowerCase() }) : h('div', { className: 'blank' }, 'None chosen'),
-      h('div', { className: 'row' }, upload, button('Choose existing', () => pickPhoto(set).catch(e => toast(e.message, { bad: true })))), file);
+      h('div', { className: 'row' }, upload, button('Choose existing', () => pickPhoto(set).catch(e => toast(e.message, { bad: true }))),
+        optional && on[key] ? button('Remove', () => set('')) : null), file);
     file.addEventListener('change', async () => {
       if (!file.files[0]) return;
       upload.disabled = true;
@@ -405,13 +406,15 @@
     if (item) return [back('All products'), head(item.name || 'New product'),
       box('',
         titleField('Name', 'machines', item, 'name', 80),
-        text('Made by', item, 'maker', 100, { note: 'For example: Magic MP, Italy' }),
-        text('One-line summary', item, 'line', 160, { note: 'Shown on the home page when someone points at this product.' }),
+        text('Made by', item, 'maker', 100, { note: 'For example: Magic MP, Italy. Also listed under the manufacturers on the home page.' }),
+        text('One-line summary', item, 'line', 160, { note: 'Shown under the product’s photo on the home page.' }),
         text('Introduction', item, 'intro', 600, { area: true, note: 'Shown at the top of the product’s own page.' }),
+        text('Typical uses', item, 'uses', 300, { area: true, note: 'Optional. Put each use on its own line.' }),
+        text('About the manufacturer', item, 'makerText', 400, { area: true, note: 'Optional. One or two sentences.' }),
         photo('Photo', item, 'img')),
-      box('Models', parts(item.models, 'model', m => [text('Model', m, 'name', 120), text('Description', m, 'text', 600, { area: true })], () => ({ name: '', text: '' }), 40, true))];
+      box('Models', parts(item.models, 'model', m => [text('Model', m, 'name', 120), text('Description', m, 'text', 600, { area: true }), photo('Photo (optional)', m, 'img', { optional: true })], () => ({ name: '', text: '', img: '' }), 40, true))];
     return [
-      head('Products', 'In the order they appear on the home page.', button('Add a product', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', models: [] }, 'product'), true)),
+      head('Products', 'In the order they appear on the home page.', button('Add a product', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', uses: '', makerText: '', models: [] }, 'product'), true)),
       entries('machines', 'name', 'img', m => m.maker, { min: 1, onremove: m => { doc.needs = doc.needs.filter(n => n.machine !== m.id); dropLinks('#/machines/' + m.id); } }),
     ];
   }
@@ -423,6 +426,8 @@
     box('Opening', text('Main heading', doc.home, 'heroTitle', 90), text('Text', doc.home, 'heroText', 300, { area: true })),
     box('Product finder', text('Heading', doc.home, 'finderTitle', 80),
       parts(doc.needs, 'button', n => [text('Button text', n, 'label', 40), select('Shows this product', productOptions(), n.machine, v => { n.machine = v; })], () => ({ label: '', machine: doc.machines[0].id }), 12)),
+    box('Reasons to choose you', parts(doc.home.facts, 'reason', f => [text('Heading', f, 'title', 60), text('Text', f, 'text', 200, { area: true })], () => ({ title: '', text: '' }), 4, true)),
+    box('Manufacturers', h('p', { className: 'hint' }, 'The names come from “Made by” on each product.'), text('Heading', doc.home, 'makersTitle', 80)),
     box('Products', text('Heading', doc.home, 'machinesTitle', 80), text('Text', doc.home, 'machinesText', 400, { area: true })),
     box('News', text('Heading', doc.home, 'newsTitle', 80)),
     box('Customer quotes', text('Heading', doc.home, 'customersTitle', 80)),
@@ -457,10 +462,27 @@
   ];
 
   const footerView = () => [
-    head('Footer', 'The red area at the bottom of every page.'),
+    head('Footer', 'The red and black areas at the bottom of every page. Your products and menu are listed there for you.'),
     box('', text('Heading', doc.footer, 'title', 100), text('Phone number', doc.footer, 'phone', 30, { note: 'Also shown at the top of every page.' }), text('Company details', doc.footer, 'company', 300, { area: true })),
     box('Links', links(doc.footer.links, 'link', 10)),
   ];
+
+  function enquiriesView() {
+    const wrap = h('div', { className: 'enquiries' }, h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Loading…')));
+    const draw = ({ enquiries, emailOn }) => wrap.replaceChildren(
+      ...(emailOn ? [] : [h('p', { className: 'notice' }, 'Enquiries are kept here but not emailed to you yet. The README in the website’s GitHub repository explains how to turn email on.')]),
+      ...(enquiries.length ? enquiries.map(q => box(q.company ? `${q.name}, ${q.company}` : q.name,
+        h('p', { className: 'hint' }, [new Date(q.received).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' }), [q.machine, q.model].filter(Boolean).join(', '), q.type, emailOn && !q.emailed ? 'Not emailed' : ''].filter(Boolean).join(' · ')),
+        h('p', { className: 'message' }, q.need),
+        h('div', { className: 'row' },
+          h('a', { className: 'btn', href: `mailto:${encodeURIComponent(q.email)}` }, q.email),
+          q.phone ? h('a', { className: 'btn', href: `tel:${q.phone.replace(/[^\d+]/g, '')}` }, q.phone) : null,
+          button('Delete', () => toast(`Delete the enquiry from ${q.name}? This cannot be undone.`, { bad: true, action: ['Delete', () => askIn('enquiry-delete', { id: q.id }).then(load).catch(e => toast(e.message, { bad: true }))] })))))
+        : [h('div', { className: 'list' }, h('div', { className: 'empty' }, 'No enquiries yet. They appear here as soon as someone sends the form.'))]));
+    const load = () => askIn('enquiries').then(draw).catch(e => wrap.replaceChildren(h('div', { className: 'error', role: 'alert' }, e.message)));
+    load();
+    return [head('Enquiries', 'Sent from the form on your website.'), wrap];
+  }
 
   function versionsView() {
     const wrap = h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Loading…'));
@@ -500,7 +522,7 @@
 
   /* ---------- Start ---------- */
 
-  const VIEWS = { news: ['News', newsView], machines: ['Products', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
+  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Products', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
 
   ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]())
     .catch(e => door('The admin site cannot open', h('div', { className: 'error', role: 'alert' }, e.message)));

@@ -14,20 +14,20 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 | `public/css/site.css` | Colours, type and layout |
 | `public/images/` | Photos and logos |
 | `public/admin/` | The admin screens |
-| `src/` | The server part: sign-in, checks, published content and uploaded photos |
+| `src/` | The server part: sign-in, checks, published content, uploaded photos and enquiries |
 | `wrangler.jsonc` | Cloudflare settings |
 
 ## Putting it online
 
 In Cloudflare, the `nb-equipment` Worker is connected to this repository. Under **Settings > Build**, the production branch must be `main`, and the deploy command `npx wrangler deploy`. Each change to `main` then goes live by itself.
 
-The first deploy creates the database, and Cloudflare only allows that from the production branch. Until then, builds of other branches fail. Data is kept between deploys.
+The first deploy creates the database, and its data is kept between deploys. Each pull request gets a preview at its own address, with a separate, empty database.
 
 ## The admin site
 
-It is at `/admin/`. It edits news, products, home page text, customer quotes, the menu and the footer. **Publish** puts the changes on the website.
+It is at `/admin/`. It shows enquiries, and edits news, products, home page text, customer quotes, the menu and the footer. **Publish** puts the changes on the website.
 
-Once something has been published, `public/js/content.js` is no longer used. Published content and photos live in Cloudflare, not in this repository.
+Once something has been published, `public/js/content.js` is no longer used. Published content and photos live in Cloudflare, not in this repository. A field added to the website later takes its text from `public/js/content.js` until you publish again.
 
 ### Setting it up
 
@@ -51,8 +51,28 @@ Use a recovery code in place of the phone code. If those are lost too, change `S
 
 Put `SETUP_CODE=something-long-enough` in a file named `.dev.vars`, run `npx wrangler dev`, and open `http://localhost:8787/admin/`.
 
-## Still to do before going live
+## Enquiries
 
-- **Enquiry form:** it does not send anything. It shows a preview message instead. Connect it in the `submit` handler in `public/js/site.js`, then replace the message in `public/index.html`.
-- **Privacy policy:** the footer links to the page on the current website, so that page needs a home on the new one.
+The form sends to `/enquiry`. Each enquiry is kept in the website's database and listed under **Enquiries** in the admin site, where it can be deleted. Nothing is deleted automatically.
+
+### Emailing them to you
+
+Enquiries are also emailed once two secrets are in Cloudflare. Emails are sent by [Resend](https://resend.com), because Cloudflare can only send email for a domain that uses its DNS.
+
+1. Create a Resend account **with the email address that should receive enquiries**. Until a domain is verified, Resend only delivers to that address.
+2. In Resend, create an API key with sending access.
+3. In Cloudflare, open the `nb-equipment` Worker, then **Settings > Variables and Secrets**, and add these secrets:
+   - `RESEND_API_KEY`: the key from step 2
+   - `ENQUIRY_EMAIL`: the address that should receive enquiries
+4. Send a test enquiry. If it is marked "Not emailed" in the admin site, the reason is in the Worker's logs.
+
+Keep the address and the key out of this repository, because it is public. To send from your own domain or to a different address, verify the domain in Resend and add `ENQUIRY_FROM`, for example `NB Equipment website <website@example.co.uk>`.
+
+### Limits
+
+One address can send 5 enquiries in 15 minutes, and everyone together 100. A hidden field catches simple spam programs.
+
+## Still to do before moving the domain
+
+- **Privacy policy:** the footer and form link to the page on the current website, so that page needs a home on the new one.
 - **Font:** Manrope loads from Google Fonts.

@@ -1,6 +1,8 @@
-// The website's one database: published content, earlier versions, uploaded photos, and the admin account and its sessions.
+// The website's one database: published content, earlier versions, uploaded photos, enquiries, and the admin account and its sessions.
 import { DurableObject } from 'cloudflare:workers';
 import { checkContent, photoType } from './check.js';
+import { checkEnquiry, emailEnquiry, emailIsOn } from './enquiry.js';
+import { fillGaps, LEVEL, upgrade } from './fill.js';
 import { Refused } from './refused.js';
 import { checkNewPassword, hashPassword, matchPhoneCode, newRecoveryCodes, newSecret, passwordMatches, same, sha256, sign, tidyCode, token } from './security.js';
 
@@ -10,7 +12,7 @@ const LONGEST = 12 * HOUR;         // signed out after this long in any case
 const WINDOW = 15 * MINUTE;        // failed sign-ins are counted, and blocked, over this period
 const KEEP_VERSIONS = 30;
 const PREFIX = 'window.CONTENT = ';
-const MAX_JSON = 4_000_000, MAX_PHOTO = 6_000_000;
+const MAX_JSON = 4_000_000, MAX_PHOTO = 6_000_000, MAX_ENQUIRY = 20_000;
 
 export class Site extends DurableObject {
   constructor(ctx, env) {
@@ -19,6 +21,7 @@ export class Site extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec('CREATE TABLE IF NOT EXISTS versions (id TEXT PRIMARY KEY, content TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photos (path TEXT PRIMARY KEY, data BLOB NOT NULL, added INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS enquiries (id TEXT PRIMARY KEY, received INTEGER NOT NULL, details TEXT NOT NULL, emailed INTEGER NOT NULL DEFAULT 0)');
     this.queue = Promise.resolve();
   }
 
@@ -27,7 +30,7 @@ export class Site extends DurableObject {
     if (pathname === '/live/content.js') return this.publicContent(request);
     if (pathname.startsWith('/live/photos/')) return this.publicPhoto(pathname.slice(1));
     try {
-      return await this.api(request);
+      return pathname === '/enquiry' ? await this.enquiry(request) : await this.api(request);
     } catch (e) {
       if (e instanceof Refused) return this.answer({ error: e.message }, e.status);
       console.error(e);
@@ -43,13 +46,13 @@ export class Site extends DurableObject {
 
   /* ---------- What the website reads ---------- */
 
-  publicContent(request) {
-    const live = this.kv.get('content');
-    const etag = `"${live ? live.version : 'start'}"`;
+  async publicContent(request) {
+    // Until something is published, the website uses public/js/content.js.
+    const body = this.kv.get('content') ? `${PREFIX}${JSON.stringify((await this.current()).content)};\n` : '';
+    const etag = `"${sha256(body).slice(0, 16)}"`;
     const headers = { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', ETag: etag };
     if (request.headers.get('If-None-Match')?.includes(etag)) return new Response(null, { status: 304, headers });
-    // Until something is published, the website uses public/js/content.js.
-    return new Response(live ? `${PREFIX}${live.json};\n` : '', { headers });
+    return new Response(body, { headers });
   }
 
   publicPhoto(path) {
@@ -65,26 +68,50 @@ export class Site extends DurableObject {
     });
   }
 
+  /* ---------- Enquiries from the website ---------- */
+
+  async enquiry(request) {
+    this.checkSender(request);
+    const input = parse(await readBody(request, MAX_ENQUIRY));
+    // People do not see this field, so only a program fills it in.
+    if (input.extra) return this.answer({ received: true });
+    const enquiry = checkEnquiry(input);
+    const who = `enquiry ${addressRange(request.headers.get('CF-Connecting-IP') || '')}`;
+    const busy = 'We cannot take another enquiry from here just now. Please call us instead.';
+    this.checkLimit(who, 5, busy);
+    this.checkLimit('enquiry', 100, busy);
+    this.countFailure(who, 'enquiry');
+
+    // Kept first, so a problem with the email never loses it.
+    const id = crypto.randomUUID();
+    this.sql.exec('INSERT INTO enquiries (id, received, details) VALUES (?, ?, ?)', id, Date.now(), JSON.stringify(enquiry));
+    if (emailIsOn(this.env)) {
+      this.ctx.waitUntil(emailEnquiry(this.env, id, enquiry)
+        .then(() => { this.sql.exec('UPDATE enquiries SET emailed = 1 WHERE id = ?', id); })
+        .catch(e => console.error('An enquiry was kept but not emailed.', e)));
+    }
+    return this.answer({ received: true });
+  }
+
+  /** Another website must not be able to make a browser act here. */
+  checkSender(request) {
+    const url = new URL(request.url);
+    if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname)) throw new Refused('Open this website with https:// at the start of its address.', 403);
+    if (request.method !== 'POST') throw new Refused('Unknown request.', 405);
+    const site = request.headers.get('Sec-Fetch-Site');
+    if (site ? site !== 'same-origin' : request.headers.get('Origin') !== url.origin) throw new Refused('This request did not come from this website.', 403);
+  }
+
   /* ---------- Requests from the admin site ---------- */
 
   async api(request) {
-    const url = new URL(request.url);
-    if (url.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(url.hostname)) throw new Refused('Open the admin site with https:// at the start of its address.', 403);
-    if (request.method !== 'POST') throw new Refused('Unknown request.', 405);
-    // Another website must not be able to make a signed-in browser act here.
-    const site = request.headers.get('Sec-Fetch-Site');
-    if (site ? site !== 'same-origin' : request.headers.get('Origin') !== url.origin) throw new Refused('This request did not come from the admin site.', 403);
-
-    const action = url.searchParams.get('do');
+    this.checkSender(request);
+    const action = new URL(request.url).searchParams.get('do');
     const isUpload = action === 'upload';
     const visit = this.visit(request);
     if (isUpload) this.requireSession(visit);
     const bytes = await readBody(request, isUpload ? MAX_PHOTO : MAX_JSON);
-    let input = bytes;
-    if (!isUpload) {
-      try { input = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Refused('Unknown request.'); }
-      if (typeof input !== 'object' || input === null) throw new Refused('Unknown request.');
-    }
+    const input = isUpload ? bytes : parse(bytes);
 
     // One at a time, so requests sent together cannot slip past the sign-in limits or overwrite each other.
     const work = this.queue.then(() => this.handle(action, input, visit));
@@ -149,11 +176,7 @@ export class Site extends DurableObject {
         const json = JSON.stringify(checkContent(input.content, path => photos.has(path)));
         if (json.length > 1_900_000) throw new Refused('There is too much content to publish. Remove some old news stories.');
         const version = token().slice(0, 16);
-        this.ctx.storage.transactionSync(() => {
-          this.sql.exec('INSERT INTO versions VALUES (?, ?)', `${new Date().toISOString()}-${version}`, JSON.stringify(current.content));
-          this.sql.exec('DELETE FROM versions WHERE id NOT IN (SELECT id FROM versions ORDER BY id DESC LIMIT ?)', KEEP_VERSIONS);
-          this.kv.put('content', { version, json });
-        });
+        this.replaceContent(JSON.stringify(current.content), { version, json, level: LEVEL });
         return { version, content: JSON.parse(json) };
       }
 
@@ -163,7 +186,7 @@ export class Site extends DurableObject {
       case 'version': {
         const [version] = this.sql.exec('SELECT content FROM versions WHERE id = ?', String(input.id));
         if (!version) throw new Refused('That version is no longer kept.', 404);
-        return { content: JSON.parse(version.content) };
+        return { content: fillGaps(JSON.parse(version.content), await this.startingContent()) };
       }
 
       case 'photos':
@@ -174,6 +197,15 @@ export class Site extends DurableObject {
         this.sql.exec('INSERT INTO photos VALUES (?, ?, ?)', path, input, Date.now());
         return { path };
       }
+
+      case 'enquiries': {
+        const rows = this.sql.exec('SELECT * FROM enquiries ORDER BY received DESC LIMIT 500').toArray();
+        return { emailOn: emailIsOn(this.env), enquiries: rows.map(({ id, received, details, emailed }) => ({ id, received, emailed: emailed === 1, ...JSON.parse(details) })) };
+      }
+
+      case 'enquiry-delete':
+        this.sql.exec('DELETE FROM enquiries WHERE id = ?', String(input.id));
+        return {};
 
       case 'password': {
         const password = checkNewPassword(input.new);
@@ -207,8 +239,23 @@ export class Site extends DurableObject {
   }
 
   async current() {
-    const live = this.kv.get('content');
-    return live ? { version: live.version, content: JSON.parse(live.json) } : { version: 'start', content: await this.startingContent() };
+    const starting = await this.startingContent();
+    let live = this.kv.get('content');
+    if (live && (live.level || 1) < LEVEL) {
+      const before = live;
+      live = { version: token().slice(0, 16), json: JSON.stringify(upgrade(JSON.parse(before.json), starting)), level: LEVEL };
+      this.replaceContent(before.json, live);
+    }
+    return live ? { version: live.version, content: fillGaps(JSON.parse(live.json), starting) } : { version: 'start', content: starting };
+  }
+
+  /** Puts new content live, and keeps what it replaces as an earlier version. */
+  replaceContent(oldJson, next) {
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('INSERT INTO versions VALUES (?, ?)', `${new Date().toISOString()}-${next.version}`, oldJson);
+      this.sql.exec('DELETE FROM versions WHERE id NOT IN (SELECT id FROM versions ORDER BY id DESC LIMIT ?)', KEEP_VERSIONS);
+      this.kv.put('content', next);
+    });
   }
 
   async editorState(csrf) {
@@ -219,10 +266,10 @@ export class Site extends DurableObject {
   async photos() {
     const uploads = this.sql.exec('SELECT path FROM photos ORDER BY added DESC').toArray().map(p => p.path);
     const { machines, news, quotes, team } = await this.startingContent();
-    return [...uploads, ...new Set([...machines, ...news, ...team, ...quotes].map(x => x.img || x.logo))];
+    return [...uploads, ...new Set([...machines, ...news, ...team, ...quotes, ...machines.flatMap(m => m.models)].map(x => x.img || x.logo).filter(Boolean))];
   }
 
-  /* ---------- Failed sign-in limits ---------- */
+  /* ---------- Limits on failed sign-ins, and on enquiries ---------- */
 
   /**
    * Who a failed sign-in counts against. A browser that has signed in before has its own count, so
@@ -232,8 +279,7 @@ export class Site extends DurableObject {
     const account = this.kv.get('account');
     const [id, mark] = device.split('.');
     if (account && id && mark && same(sign(account.deviceKey, id), mark)) return `device ${id}`;
-    // One home or office usually has a whole IPv6 range, so count the range.
-    return `address ${address.includes(':') ? address.split(':').slice(0, 4).join(':') : address}`;
+    return `address ${addressRange(address)}`;
   }
 
   failures() {
@@ -245,8 +291,8 @@ export class Site extends DurableObject {
     return recent;
   }
 
-  checkLimit(who, limit) {
-    if ((this.failures()[who] || []).length >= limit) throw new Refused('Too many failed attempts. Wait 15 minutes, then try again.', 429);
+  checkLimit(who, limit, message = 'Too many failed attempts. Wait 15 minutes, then try again.') {
+    if ((this.failures()[who] || []).length >= limit) throw new Refused(message, 429);
   }
 
   countFailure(...whos) {
@@ -349,6 +395,16 @@ const isFresh = s => s.seen > Date.now() - IDLE && s.started > Date.now() - LONG
 
 /** A cookie for the admin site only. With no age, it goes when the browser closes. */
 const cookie = (name, value, age) => `${name}=${value}; Path=/admin/; Secure; HttpOnly; SameSite=Strict${age === undefined ? '' : `; Max-Age=${age}`}`;
+
+/** One home or office usually has a whole IPv6 range, so the range is counted. */
+const addressRange = address => (address.includes(':') ? address.split(':').slice(0, 4).join(':') : address);
+
+function parse(bytes) {
+  let input;
+  try { input = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Refused('Unknown request.'); }
+  if (typeof input !== 'object' || input === null) throw new Refused('Unknown request.');
+  return input;
+}
 
 /** Reads a request, and stops as soon as it is larger than allowed. */
 async function readBody(request, limit) {
