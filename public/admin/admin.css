@@ -1,4 +1,6 @@
 /* Admin site. Same colours, type and glass as the website. */
+/* The blue of the circles in the NB Equipment logo */
+:root{--blue:#0c476f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;font:450 16px/1.5 Manrope,'Helvetica Neue',Arial,sans-serif;color:#22262a;background:#f3f2f1;-webkit-font-smoothing:antialiased}
@@ -20,7 +22,7 @@ a{color:#cc0033}
 .icon:hover{background:#eceae8}.icon:disabled{opacity:.25;cursor:default;background:none}
 
 /* Signing in and setting up */
-.door{min-height:100vh;padding:24px;display:grid;place-items:center;background:#121315 url(../images/hero-mandrels.jpg) 100% 100%/cover}
+.door{min-height:100vh;padding:24px;display:grid;place-items:center;background:var(--blue) url(../images/hero-mandrels.jpg) 100% 100%/cover;background-blend-mode:screen}
 .pane{width:100%;max-width:470px;padding:32px;border-radius:30px;display:flex;flex-direction:column;gap:18px;background:rgba(249,250,251,.88);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.75);box-shadow:0 24px 60px -24px rgba(0,0,0,.7)}
 .pane img.logo{height:44px;align-self:flex-start}
 .pane h1{font-size:32px}
@@ -37,7 +39,7 @@ code{font:600 16px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywh
 .frame{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;max-width:1140px;margin:0 auto;padding:32px 24px 120px}
 .side{position:sticky;top:98px;align-self:start;display:flex;flex-direction:column;gap:2px}
 .side button{min-height:44px;padding:0 16px;border:0;border-radius:14px;background:none;text-align:left;font-weight:600;transition:background .2s}
-.side button:hover{background:#e6e4e2}.side button[aria-current=page]{background:#22262a;color:#fff}
+.side button:hover{background:#e6e4e2}.side button[aria-current=page]{background:var(--blue);color:#fff}
 .side hr{width:100%;margin:10px 0;border:0;border-top:1px solid #d9dbde}
 .view{display:flex;flex-direction:column;gap:24px;max-width:780px;animation:in .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes in{from{opacity:.2;transform:translateY(8px)}}
@@ -76,12 +78,12 @@ input[type=date]{max-width:220px}
 .enquiries{display:flex;flex-direction:column;gap:16px}.message{white-space:pre-wrap;overflow-wrap:anywhere}.notice{padding:14px 16px;border-radius:14px;background:#fff;border-left:4px solid #cc0033}
 
 dialog{width:min(860px,calc(100% - 24px));max-height:86vh;padding:24px;border:0;border-radius:26px;color:inherit}
-dialog::backdrop{background:rgba(12,20,30,.5)}
+dialog::backdrop{background:rgba(7,48,77,.55)}
 dialog.door-dialog{width:min(470px,calc(100% - 24px));padding:0;background:none}
 .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:18px}
 .picker button{padding:0;border:0;border-radius:14px;overflow:hidden;background:#d9dbde}.picker img{display:block;width:100%;height:104px;object-fit:contain}
 
-#toast{position:fixed;left:50%;bottom:24px;z-index:9;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);padding:12px 20px;border-radius:18px;background:#22262a;color:#fff;font-weight:600;transform:translate(-50%,120px);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s,visibility .4s}
+#toast{position:fixed;left:50%;bottom:24px;z-index:9;display:flex;align-items:center;gap:14px;max-width:calc(100% - 24px);padding:12px 20px;border-radius:18px;background:var(--blue);color:#fff;font-weight:600;transform:translate(-50%,120px);opacity:0;visibility:hidden;transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s,visibility .4s}
 #toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}#toast.bad{background:#a5002a}
 #toast button{min-height:36px;padding:0 14px;border:1px solid rgba(255,255,255,.6);border-radius:999px;background:none;color:#fff;font-weight:650}
 #toast :focus-visible{outline-color:#fff}
