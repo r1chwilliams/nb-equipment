@@ -2,7 +2,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { checkContent, photoType } from './check.js';
 import { checkEnquiry, emailEnquiry, emailIsOn } from './enquiry.js';
-import { fillGaps } from './fill.js';
+import { fillGaps, LEVEL, upgrade } from './fill.js';
 import { Refused } from './refused.js';
 import { checkNewPassword, hashPassword, matchPhoneCode, newRecoveryCodes, newSecret, passwordMatches, same, sha256, sign, tidyCode, token } from './security.js';
 
@@ -176,11 +176,7 @@ export class Site extends DurableObject {
         const json = JSON.stringify(checkContent(input.content, path => photos.has(path)));
         if (json.length > 1_900_000) throw new Refused('There is too much content to publish. Remove some old news stories.');
         const version = token().slice(0, 16);
-        this.ctx.storage.transactionSync(() => {
-          this.sql.exec('INSERT INTO versions VALUES (?, ?)', `${new Date().toISOString()}-${version}`, JSON.stringify(current.content));
-          this.sql.exec('DELETE FROM versions WHERE id NOT IN (SELECT id FROM versions ORDER BY id DESC LIMIT ?)', KEEP_VERSIONS);
-          this.kv.put('content', { version, json });
-        });
+        this.replaceContent(JSON.stringify(current.content), { version, json, level: LEVEL });
         return { version, content: JSON.parse(json) };
       }
 
@@ -243,9 +239,23 @@ export class Site extends DurableObject {
   }
 
   async current() {
-    const live = this.kv.get('content');
     const starting = await this.startingContent();
+    let live = this.kv.get('content');
+    if (live && (live.level || 1) < LEVEL) {
+      const before = live;
+      live = { version: token().slice(0, 16), json: JSON.stringify(upgrade(JSON.parse(before.json), starting)), level: LEVEL };
+      this.replaceContent(before.json, live);
+    }
     return live ? { version: live.version, content: fillGaps(JSON.parse(live.json), starting) } : { version: 'start', content: starting };
+  }
+
+  /** Puts new content live, and keeps what it replaces as an earlier version. */
+  replaceContent(oldJson, next) {
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('INSERT INTO versions VALUES (?, ?)', `${new Date().toISOString()}-${next.version}`, oldJson);
+      this.sql.exec('DELETE FROM versions WHERE id NOT IN (SELECT id FROM versions ORDER BY id DESC LIMIT ?)', KEEP_VERSIONS);
+      this.kv.put('content', next);
+    });
   }
 
   async editorState(csrf) {
