@@ -73,7 +73,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .facts li{padding-left:20px;border-left:3px solid #cc0033;color:#555}.facts strong{display:block;margin-bottom:4px;font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.015em;color:#22262a}
 .makers{margin-top:clamp(36px,4vw,52px);padding-top:28px;border-top:1px solid #d9dbde}
 .makers h2{margin:0 0 18px;font-size:17px;line-height:1.3;font-weight:650;color:#555}
-.makers ul{display:flex;flex-wrap:wrap;gap:16px 44px}
+.makers ul{display:flex;flex-wrap:wrap;align-items:center;gap:20px 44px}.makers img{display:block;height:56px;width:auto;max-width:170px;object-fit:contain;transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}.makers a:hover img{transform:translateY(-3px)}
+.maker{display:block;height:56px;width:auto;max-width:180px;margin-bottom:18px;object-fit:contain}
 .makers a{display:block;min-height:44px;font-size:14px;line-height:1.4;color:#555;text-decoration:none}.makers strong{display:block;font-size:24px;line-height:1.2;font-weight:750;letter-spacing:-.02em;color:#22262a;transition:color .2s}.makers a:hover strong{color:#cc0033}
 
 /* Home: machines */
@@ -130,9 +131,16 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .m-about{padding:clamp(40px,4vw,56px) 24px}.m-about .wrap{display:grid;grid-template-columns:5fr 6fr;gap:32px 64px}.m-about h2{margin:0 0 12px;font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.015em}.m-about p{margin:0;max-width:560px;color:#555}
 .m-about ul{list-style:none;margin:0;padding:0}.m-about li{padding:5px 0 5px 18px;border-left:3px solid #cc0033}
 .models{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:24px}
-.models li{display:flex;flex-direction:column;overflow:hidden;border:1px solid #d9dbde;border-radius:22px;background:#f3f2f1}
+.models li{display:flex;flex-direction:column;overflow:hidden;transition:border-color .25s;border:1px solid #d9dbde;border-radius:22px;background:#f3f2f1}
 .models img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#fff}
-.models div{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:22px 24px 16px}.models .more{margin-top:auto;padding-top:10px;color:#a51f18}.models h3{margin:0;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.015em}.models p{margin:8px 0 0;color:#555}
+.models li:hover{border-color:#cc0033}
+.model{flex:1;gap:0}.model h3{margin:22px 24px 0;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.015em;transition:color .2s}.model:hover h3{color:#cc0033}.model p{margin:8px 24px 0;color:#555}.model .view{margin:auto 24px 0;padding-top:14px;font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:4px}.models .more{align-self:flex-start;margin:4px 24px 14px;color:#a51f18}
+.trail ol{display:flex;flex-wrap:wrap;list-style:none;margin:0;padding:0;font-size:16px;font-weight:600}.trail li:not(:last-child)::after{content:"/";margin:0 10px;color:#a6a9ad}.trail a{display:inline-flex;align-items:center;min-height:44px;color:#fff;text-underline-offset:4px}.trail a:not(:hover){text-decoration-color:rgba(255,255,255,.45)}
+.m-copy .made{font-size:16px;color:#d5d8db}
+.whole{display:flex;justify-content:center}.m-photo.whole img{aspect-ratio:auto;max-height:520px;object-fit:contain}
+.about p+p{margin-top:14px}.points{display:flex;flex-direction:column;gap:32px}
+.m-about dl{margin:0}.m-about dl div{display:grid;grid-template-columns:2fr 3fr;gap:4px 24px;padding:11px 0;border-top:1px solid #d9dbde}.m-about dl div:last-child{border-bottom:1px solid #d9dbde}.m-about dt{font-weight:650}.m-about dd{margin:0;color:#555}
+.missing{display:flex;flex-direction:column;align-items:flex-start;gap:20px}.missing h1,.missing p{margin:0}
 .m-next{padding:40px 24px}.m-next .row{border:0}
 
 /* News story */
@@ -181,6 +189,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 @media(max-width:900px){.links{display:none}.burger{display:inline-flex}.navphone{display:none}.m-in,.m-about .wrap{grid-template-columns:1fr}.foot-cols{grid-template-columns:1fr 1fr}.foot-brand,.foot-cols nav:nth-child(2){grid-column:1/-1}}
 @media(max-width:1080px){.ranges{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.hero{min-height:0;padding-top:104px}.gap{height:210px}.lede{font-size:17px}.ranges{gap:32px 14px}.range .zoom{border-radius:16px}.range .t{font-size:18px}.range .s{font-size:15px}.go{display:none}.pick span{padding:8px 10px;font-size:14px;letter-spacing:-.01em}.herom{display:block}.heroimg{display:none}}
+/* Other machines in a range slide sideways on a phone */
+@media(max-width:600px){.others{display:flex;gap:14px;margin:0 -24px;padding:0 24px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:24px}.others li{flex:0 0 78%;scroll-snap-align:start}}
 @media(prefers-reduced-motion:reduce){.nb *,.nb{animation:none!important;transition:none!important}}
 
 /* Section links glide on the home page */

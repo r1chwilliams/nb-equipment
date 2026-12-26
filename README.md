@@ -1,6 +1,6 @@
 # NB Equipment website
 
-The new NB Equipment website: a home page with news, product pages, news stories and an enquiry panel, with an admin site for editing them.
+The new NB Equipment website: a home page with news, a page for each machine range and each machine, news stories and an enquiry panel, with an admin site for editing them.
 
 It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript with nothing to build, and a small server part runs the admin site. No packages are needed.
 
@@ -9,12 +9,13 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 | File | What it holds |
 | --- | --- |
 | `public/index.html` | The page frame, enquiry panel and section layout |
-| `public/js/content.js` | The starting content: products, news, quotes, home page text, menu and footer |
-| `public/js/site.js` | Page drawing, navigation, transitions |
+| `public/js/content.js` | The starting content: machine ranges and machines, news, quotes, home page text, menu and footer |
+| `public/js/pages.js` | The machine and news pages, used by both the server and the browser |
+| `public/js/site.js` | The home page, navigation and transitions |
 | `public/css/site.css` | Colours, type and layout |
 | `public/images/` | Photos and logos |
 | `public/admin/` | The admin screens |
-| `src/` | The server part: sign-in, checks, published content, uploaded photos and enquiries |
+| `src/` | The server part: sign-in, checks, published content, uploaded photos, enquiries, and sending machine and news pages complete |
 | `wrangler.jsonc` | Cloudflare settings |
 
 ## Putting it online
@@ -23,9 +24,20 @@ In Cloudflare, the `nb-equipment` Worker is connected to this repository. Under 
 
 The first deploy creates the database, and its data is kept between deploys. Each pull request gets a preview at its own address, with a separate, empty database.
 
+## Page addresses
+
+| Address | Page |
+| --- | --- |
+| `/machines/bag-making` | A machine range |
+| `/machines/bag-making/ts-1600` | A machine |
+| `/news`, `/news/magic-mea-t40` | All news, and a story |
+| `/sitemap.xml`, `/robots.txt` | For search engines, always up to date with what is published |
+
+An address is made from the name in the admin site, and stays the same once published. The older `#/machines/...` addresses go to the new ones.
+
 ## The admin site
 
-It is at `/admin/`. It shows enquiries, and edits news, products, home page text, customer quotes, the menu and the footer. **Publish** puts the changes on the website.
+It is at `/admin/`. It shows enquiries, and edits news, machine ranges and the machines in them, home page text, customer quotes, the menu and the footer. **Publish** puts the changes on the website.
 
 Once something has been published, `public/js/content.js` is no longer used. Published content and photos live in Cloudflare, not in this repository. A field added to the website later takes its text from `public/js/content.js` until you publish again.
 
