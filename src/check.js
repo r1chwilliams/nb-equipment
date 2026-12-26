@@ -35,21 +35,28 @@ function checkDate(from, label) {
   return date;
 }
 
-function checkLink(from, label, machines, news) {
+function checkLink(from, label, pages) {
   const link = text(from, 'link', `${label}: the link`, 500);
   if (['#top', '#machines', '#news', '#customers', '#people', '#/news'].includes(link)) return link;
-  const page = link.match(/^#\/(machines|news)\/([\w-]+)$/);
-  if (page) {
-    if ((page[1] === 'news' ? news : machines).has(page[2])) return link;
+  if (link.startsWith('#/')) {
+    if (pages.has(link)) return link;
     throw new Refused(`${label}: it links to a page that no longer exists.`);
   }
   if (/^https?:\/\/[^\s/?#]+\S*$/i.test(link) || /^(mailto:[^\s@]+@[^\s@]+|tel:\+?[\d ]+)$/.test(link)) return link;
   throw new Refused(`${label}: use a full web address that starts with https://`);
 }
 
+/** Text with one entry on each line, each with a name, a colon and a value. */
+function checkSpecs(from, label) {
+  const specs = text(from, 'specs', label, 1500, false);
+  const wrong = specs.split('\n').find(line => line.trim() && !/^[^:]*[^:\s][^:]*:.*\S/.test(line));
+  if (wrong) throw new Refused(`${label}: write "${wrong.trim().slice(0, 40)}" as a name, a colon and a value. For example, Capacity: 200 sleeves.`);
+  return specs;
+}
+
 const HOME = {
   heroTitle: ['Main heading', 90], heroText: ['Opening text', 300], finderTitle: ['Finder heading', 80],
-  makersTitle: ['Manufacturers heading', 80], machinesTitle: ['Products heading', 80], machinesText: ['Products text', 400], newsTitle: ['News heading', 80],
+  makersTitle: ['Manufacturers heading', 80], machinesTitle: ['Machines heading', 80], machinesText: ['Machines text', 400], newsTitle: ['News heading', 80],
   customersTitle: ['Customer quotes heading', 80], teamTitle: ['Team heading', 80], teamText: ['Team text', 1000],
 };
 
@@ -58,7 +65,7 @@ export function checkContent(input, photoExists) {
   const from = isObject(input) ? input : {};
   const homeFrom = isObject(from.home) ? from.home : {};
   const footerFrom = isObject(from.footer) ? from.footer : {};
-  const machineIds = new Set(), newsIds = new Set(), quoteIds = new Set();
+  const machineIds = new Set(), newsIds = new Set(), quoteIds = new Set(), pages = new Set();
 
   const image = (one, key, label) => {
     if (!one[key]) throw new Refused(`${label}: choose a photo.`);
@@ -73,30 +80,44 @@ export function checkContent(input, photoExists) {
     return { title, text: text(f, 'text', `Home page: the text for "${title}"`, 200) };
   });
 
-  const machines = list(from, 'machines', 'Products', 1, 60).map((m, i) => {
-    const name = text(m, 'name', `Product ${i + 1}: the name`, 80);
+  const machines = list(from, 'machines', 'Machine ranges', 1, 60).map((m, i) => {
+    const name = text(m, 'name', `Machine range ${i + 1}: the name`, 80);
+    const id = checkId(m, name, machineIds), modelIds = new Set();
+    pages.add(`#/machines/${id}`);
     return {
-      id: checkId(m, name, machineIds),
+      id,
       name,
       maker: text(m, 'maker', `${name}: the manufacturer`, 100),
+      makerLogo: m.makerLogo ? image(m, 'makerLogo', `${name}: the manufacturer’s logo`) : '',
       img: image(m, 'img', name),
       line: text(m, 'line', `${name}: the one-line summary`, 160),
       intro: text(m, 'intro', `${name}: the introduction`, 600),
       uses: text(m, 'uses', `${name}: the typical uses`, 300, false),
       makerText: text(m, 'makerText', `${name}: the text about the manufacturer`, 400, false),
-      models: list(m, 'models', `${name}: models`, 0, 40).map(d => ({
-        name: text(d, 'name', `${name}: a model name`, 120),
-        text: text(d, 'text', `${name}: a model description`, 600),
-        img: d.img ? image(d, 'img', `${name}: a model`) : '',
-      })),
+      models: list(m, 'models', `${name}: machines`, 0, 40).map(d => {
+        const model = text(d, 'name', `${name}: the name of a machine`, 120);
+        const modelId = checkId(d, model, modelIds);
+        pages.add(`#/machines/${id}/${modelId}`);
+        return {
+          id: modelId,
+          name: model,
+          text: text(d, 'text', `${model}: the summary`, 600),
+          img: d.img ? image(d, 'img', model) : '',
+          about: text(d, 'about', `${model}: the description`, 3000, false),
+          features: text(d, 'features', `${model}: the key features`, 1500, false),
+          specs: checkSpecs(d, `${model}: the specifications`),
+        };
+      }),
     };
   });
 
   const news = list(from, 'news', 'News', 0, 500).map((n, i) => {
     const title = text(n, 'title', `News story ${i + 1}: the headline`, 140);
     if (!Array.isArray(n.body) || !n.body.length || n.body.length > 60) throw new Refused(`${title}: write the story.`);
+    const id = checkId(n, title, newsIds);
+    pages.add(`#/news/${id}`);
     return {
-      id: checkId(n, title, newsIds),
+      id,
       title,
       date: checkDate(n, title),
       img: image(n, 'img', title),
@@ -124,13 +145,13 @@ export function checkContent(input, photoExists) {
 
   const needs = list(from, 'needs', 'Finder buttons', 0, 12).map(n => {
     const label = text(n, 'label', 'Finder button: the text', 40);
-    if (!machineIds.has(n.machine)) throw new Refused(`Finder button "${label}": choose a product.`);
+    if (!machineIds.has(n.machine)) throw new Refused(`Finder button "${label}": choose a machine range.`);
     return { label, machine: n.machine };
   });
 
   const links = (where, key, label, max) => list(where, key, label, 0, max).map(l => {
     const name = text(l, 'label', `${label}: the text of a link`, 40);
-    return { label: name, link: checkLink(l, `${label} link "${name}"`, machineIds, newsIds) };
+    return { label: name, link: checkLink(l, `${label} link "${name}"`, pages) };
   });
 
   const phone = text(footerFrom, 'phone', 'Footer: the phone number', 30);

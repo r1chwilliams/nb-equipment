@@ -1,0 +1,78 @@
+// The machine and news pages. The server uses this to send complete pages, and js/site.js uses it to move between them.
+
+export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
+export const day = n => n.date ? `<time class="d" datetime="${n.date}">${new Date(n.date + 'T12:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>` : '';
+
+/** Turns a name into the last part of a web address that nothing in `list` uses yet. */
+export function newId(name, list) {
+  const base = name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '') || 'item';
+  let id = base, n = 2;
+  while (list.some(x => x.id === id)) id = `${base}-${n++}`;
+  return id;
+}
+
+export const machinePath = (m, d) => `/machines/${m.id}${d ? '/' + d.id : ''}`;
+export const newsPath = n => `/news/${n.id}`;
+/** Content keeps links to our own pages as "#/machines/..." and to home page sections as "#machines". */
+export const address = link => (link.startsWith('#/') ? link.slice(1) : link.startsWith('#') ? '/' + link : link);
+
+const lines = text => text.split('\n').map(l => l.trim()).filter(Boolean);
+const paragraphs = text => text.split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p.trim())}</p>`).join('');
+const bullets = text => `<ul>${lines(text).map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+
+const cards = (m, models, kind = '') => `<ul class="models${kind}">${models.map(d => `<li><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="/${d.img}" alt="" loading="lazy"></div>` : ''}<h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><span class="view">View details</span></a><button class="more" type="button" data-enquire="${esc(d.name)}" aria-label="Enquire about ${esc(d.name)}">Enquire ${arrow()}</button></li>`).join('')}</ul>`;
+
+const trail = steps => `<nav class="trail" aria-label="You are here"><ol>${steps.map(([label, path]) => `<li><a href="${path}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
+
+function rangePage(m, machines) {
+  const next = machines[(machines.indexOf(m) + 1) % machines.length];
+  return `<section class="m-hero dark"><div class="wrap m-in"><div class="m-copy">
+    ${trail([['All machines', '/#machines']])}<h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div>
+    <div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
+    <section class="m-about"><div class="wrap">${m.uses.trim() ? `<div><h2>Typical uses</h2>${bullets(m.uses)}</div>` : ''}
+    <div>${m.makerLogo ? `<img class="maker" src="/${m.makerLogo}" alt="">` : ''}<h2>Made by ${esc(m.maker)}</h2>${m.makerText ? `<p>${esc(m.makerText)}</p>` : ''}</div></div></section>
+    ${m.models.length ? `<section class="band white"><div class="wrap"><h2 class="h2">What we supply</h2><p class="lede">Supplied and supported in the UK by NB Equipment.</p>${cards(m, m.models)}</div></section>` : ''}
+    <section class="m-next"><div class="wrap"><a class="row" href="${machinePath(next)}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
+}
+
+function machinePage(m, d) {
+  const others = m.models.filter(x => x !== d);
+  const specs = lines(d.specs).map(l => l.split(/:(.*)/s));
+  const about = d.about.trim() ? `<div class="about"><h2>Overview</h2>${paragraphs(d.about)}</div>` : '';
+  const features = d.features.trim() ? `<div><h2>Key features</h2>${bullets(d.features)}</div>` : '';
+  const details = specs.length ? `<div><h2>Specifications</h2><dl>${specs.map(([name, value = '']) => `<div><dt>${esc(name.trim())}</dt><dd>${esc(value.trim())}</dd></div>`).join('')}</dl></div>` : '';
+  return `<section class="m-hero dark"><div class="wrap m-in"><div class="m-copy">
+    ${trail([['All machines', '/#machines'], [m.name, machinePath(m)]])}<h1 tabindex="-1">${esc(d.name)}</h1><p>${esc(d.text)}</p><button class="cta" type="button" data-enquire="${esc(d.name)}">Send an enquiry</button><p class="made">Made by ${esc(m.maker)}</p></div>
+    ${d.img ? `<div class="m-photo whole"><img src="/${d.img}" alt="${esc(d.name)}"></div>` : `<div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)}"></div>`}</div></section>
+    ${about || features || details ? `<section class="m-about"><div class="wrap">${about}${features || details ? `<div class="points">${features}${details}</div>` : ''}</div></section>` : ''}
+    ${others.length ? `<section class="band white"><div class="wrap"><h2 class="h2">More in this range</h2><p class="lede"><a href="${machinePath(m)}">See all ${esc(m.name.charAt(0).toLowerCase() + m.name.slice(1))}</a></p>${cards(m, others, ' others')}</div></section>` : ''}`;
+}
+
+const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${news.map(n =>
+  `<a class="card tile" href="${newsPath(n)}"><div class="zoom"><img src="/${n.img}" alt=""></div>${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
+
+const storyPage = n => `<div class="story"><article><a class="more" href="/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="/${n.img}" alt="${esc(n.title)}">
+  <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Talk to us about a project</button></div></article></div>`;
+
+const missingPage = `<div class="newslist"><div class="wrap missing"><h1 tabindex="-1">We can’t find that page</h1><p>It may have moved, or the machine may no longer be listed.</p><a class="cta" href="/#machines">See all machines</a></div></div>`;
+
+/** The page at an address, or null if the address is not one of these pages. `trail` is the page's place in the website, for search engines. */
+export function pageAt(path, { machines, news }) {
+  const [, kind, id, part] = path.match(/^\/(machines|news)(?:\/([\w-]+)(?:\/([\w-]+))?)?$/) || [];
+  if (!kind) return null;
+  if (kind === 'news') {
+    if (!id) return { path, title: 'News', about: 'Orders, installations and machine news from NB Equipment.', trail: [['News', path]], html: newsPage(news) };
+    const n = !part && news.find(x => x.id === id);
+    if (n) return { path, title: n.title, about: n.short, img: n.img, trail: [['News', '/news'], [n.title, path]], html: storyPage(n) };
+  } else {
+    const m = machines.find(x => x.id === id);
+    const d = m && part && m.models.find(x => x.id === part);
+    if (d) return { path, title: `${d.name} | ${m.name}`, about: `${d.text} Made by ${m.maker}. Supplied in the UK by NB Equipment.`, img: d.img || m.img, machine: m, trail: [[m.name, machinePath(m)], [d.name, path]], html: machinePage(m, d) };
+    if (m && !part) return { path, title: m.name, about: m.intro, img: m.img, machine: m, trail: [[m.name, path]], html: rangePage(m, machines) };
+  }
+  return { path, missing: true, title: 'Page not found', about: 'This page is not on our website.', trail: [], html: missingPage };
+}
+
+/** Every address on the website, for search engines. */
+export const allPaths = ({ machines, news }) => ['/', ...machines.flatMap(m => [machinePath(m), ...m.models.map(d => machinePath(m, d))]), '/news', ...news.map(newsPath)];

@@ -1,7 +1,9 @@
 // The admin screens. They edit a copy of the website's content, and "Publish" sends it to the server to be checked and saved.
+import { newId } from '../js/pages.js';
+
 (() => {
   const app = document.getElementById('app'), toastBox = document.getElementById('toast');
-  let csrf = '', version = '', doc = null, saved = '', view = 'enquiries', item = null, status, publishButton;
+  let csrf = '', version = '', doc = null, saved = '', view = 'enquiries', item = null, model = null, status, publishButton;
 
   /* ---------- Small helpers ---------- */
 
@@ -207,17 +209,20 @@
 
   /** Swaps in new content without losing the user's place. */
   function replaceDoc(next) {
-    const at = item && doc[view] ? doc[view].indexOf(item) : -1;
+    const at = item && doc[view] ? doc[view].indexOf(item) : -1, modelAt = model ? item.models.indexOf(model) : -1;
     doc = next;
     if (item) item = (doc[view] || [])[at] || null;
+    if (model) model = item?.models[modelAt] || null;
     render();
   }
 
   addEventListener('beforeunload', e => { if (isDirty()) e.preventDefault(); });
 
-  function go(to, open = null) {
+  /** Opens a screen, an entry in its list, or a machine in a range. */
+  function go(to, open = null, openModel = null) {
     view = to;
     item = open;
+    model = openModel;
     render();
     scrollTo(0, 0);
     document.querySelector('#view h1').focus({ preventScroll: true });
@@ -234,12 +239,11 @@
 
   /** Removes something, with the chance to take it back. */
   function remove(what, change) {
-    const before = copy(doc), wasView = view;
+    const before = copy(doc), wasView = view, at = item ? doc[view].indexOf(item) : -1;
     change();
-    item = null;
     render();
     changed();
-    toast(`${what} removed`, { action: ['Undo', () => { doc = before; go(wasView); changed(); }] });
+    toast(`${what} removed`, { action: ['Undo', () => { doc = before; go(wasView, at < 0 ? null : doc[wasView][at]); changed(); }] });
   }
 
   /* ---------- Fields ---------- */
@@ -327,52 +331,52 @@
   }
 
   /** A list whose entries open on their own screen. */
-  function entries(key, title, image, line, { min = 0, onremove, logos = false } = {}) {
-    const list = doc[key];
+  function entries(list, open, title, image, line, { min = 0, onremove, logos = false } = {}) {
     if (!list.length) return h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Nothing here yet.'));
     return h('div', { className: 'list' }, list.map((one, i) => {
       const name = one[title] || 'Untitled';
       return h('div', { className: 'item' },
-        h('button', { type: 'button', className: logos ? 'open logos' : 'open', onclick: () => go(key, one) },
+        h('button', { type: 'button', className: logos ? 'open logos' : 'open', onclick: () => open(one) },
           one[image] ? h('img', { src: src(one[image]), alt: '' }) : h('img', { alt: '' }),
           h('span', {}, h('strong', {}, name), h('span', { className: 'hint' }, line(one, i)))),
         moveTools(list, i, name, render, { min, onremove: () => remove(name, () => { list.splice(i, 1); if (onremove) onremove(one); }) }));
     }));
   }
 
-  /** The web address for a new entry, made from its name. It is fixed once published, so links to it keep working. */
-  function nameAddress(one, name, list) {
-    const base = name.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '') || 'item';
-    let id = base, n = 2;
-    while (list.some(x => x !== one && x.id === id)) id = `${base}-${n++}`;
-    const old = one.id;
-    one.id = id;
-    return old;
-  }
-  const isPublished = (key, one) => JSON.parse(saved)[key].some(x => x.id === one.id);
+  /** The list an entry is in: a range's machines, or one of the main lists. */
+  const listOf = (content, key, range) => (range ? content[key].find(x => x.id === range.id)?.models || [] : content[key]);
+  const pageOf = (key, one, range) => `#/${key}/${range ? range.id + '/' : ''}${one.id}`;
 
-  function titleField(label, key, one, field, max, note) {
-    const fixed = isPublished(key, one);
-    return text(label, one, field, max, { note, oninput: () => {
+  /** The field an entry's web address is made from. The address is fixed once published, so links to it keep working. */
+  function titleField(label, key, one, field, max, { note, range } = {}) {
+    const fixed = listOf(JSON.parse(saved), key, range).some(x => x.id === one.id);
+    const address = h('p', { className: 'hint' });
+    const showAddress = () => address.replaceChildren('Web address: ', ...(fixed ? [h('a', { href: '..' + pageOf(key, one, range).slice(1), target: '_blank' }, pageOf(key, one, range).slice(1))] : [pageOf(key, one, range).slice(1), ' (fixed once you publish)']));
+    if (key !== 'quotes') showAddress();
+    return [text(label, one, field, max, { note, oninput: () => {
       if (fixed) return;
-      const old = nameAddress(one, one[field], doc[key]);
-      const page = `#/${key}/`;
-      for (const l of [...doc.menu, ...doc.footer.links]) if (l.link === page + old) l.link = page + one.id;
-      for (const n of doc.needs) if (key === 'machines' && n.machine === old) n.machine = one.id;
+      const old = pageOf(key, one, range), oldId = one.id;
+      one.id = newId(one[field], listOf(doc, key, range).filter(x => x !== one));
+      const now = pageOf(key, one, range);
+      for (const l of [...doc.menu, ...doc.footer.links]) if (l.link === old || l.link.startsWith(old + '/')) l.link = now + l.link.slice(old.length);
+      if (key === 'machines' && !range) for (const n of doc.needs) if (n.machine === oldId) n.machine = one.id;
+      if (key !== 'quotes') showAddress();
       changed();
-    } });
+    } }), key === 'quotes' ? null : address];
   }
 
   function add(key, one, name) {
-    nameAddress(one, name, doc[key]);
+    one.id = newId(name, doc[key]);
     key === 'news' ? doc[key].unshift(one) : doc[key].push(one);
     changed();
     go(key, one);
   }
 
+  /** Takes a removed page, and any pages under it, out of the menu and footer. */
   const dropLinks = page => {
-    doc.menu = doc.menu.filter(l => l.link !== page);
-    doc.footer.links = doc.footer.links.filter(l => l.link !== page);
+    const stays = l => l.link !== page && !l.link.startsWith(page + '/');
+    doc.menu = doc.menu.filter(stays);
+    doc.footer.links = doc.footer.links.filter(stays);
   };
   const back = label => h('button', { type: 'button', className: 'back', onclick: () => go(view) }, '← ' + label);
 
@@ -393,7 +397,7 @@
     }
     return [
       head('News', 'The first four stories show on the home page, and the top one is the large one.', button('Add a story', () => add('news', { id: '', title: '', date: today(), img: '', short: '', body: [] }, 'story'), true)),
-      entries('news', 'title', 'img', (n, i) => [i === 0 ? 'Main story on the home page' : i < 4 ? 'On the home page' : 'On the news page', n.date && niceDate(n.date)].filter(Boolean).join(' · '), { onremove: n => dropLinks('#/news/' + n.id) }),
+      entries(doc.news, n => go('news', n), 'title', 'img', (n, i) => [i === 0 ? 'Main story on the home page' : i < 4 ? 'On the home page' : 'On the news page', n.date && niceDate(n.date)].filter(Boolean).join(' · '), { onremove: n => dropLinks('#/news/' + n.id) }),
     ];
   }
 
@@ -403,32 +407,58 @@
   }
 
   function machinesView() {
-    if (item) return [back('All products'), head(item.name || 'New product'),
-      box('',
-        titleField('Name', 'machines', item, 'name', 80),
-        text('Made by', item, 'maker', 100, { note: 'For example: Magic MP, Italy. Also listed under the manufacturers on the home page.' }),
-        text('One-line summary', item, 'line', 160, { note: 'Shown under the product’s photo on the home page.' }),
-        text('Introduction', item, 'intro', 600, { area: true, note: 'Shown at the top of the product’s own page.' }),
-        text('Typical uses', item, 'uses', 300, { area: true, note: 'Optional. Put each use on its own line.' }),
-        text('About the manufacturer', item, 'makerText', 400, { area: true, note: 'Optional. One or two sentences.' }),
-        photo('Photo', item, 'img')),
-      box('Models', parts(item.models, 'model', m => [text('Model', m, 'name', 120), text('Description', m, 'text', 600, { area: true }), photo('Photo (optional)', m, 'img', { optional: true })], () => ({ name: '', text: '', img: '' }), 40, true))];
+    if (model) return machineView(item, model);
+    if (item) return rangeView(item);
     return [
-      head('Products', 'In the order they appear on the home page.', button('Add a product', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', uses: '', makerText: '', models: [] }, 'product'), true)),
-      entries('machines', 'name', 'img', m => m.maker, { min: 1, onremove: m => { doc.needs = doc.needs.filter(n => n.machine !== m.id); dropLinks('#/machines/' + m.id); } }),
+      head('Machines', 'Your machine ranges, in the order they appear on the home page. Open a range to edit the machines in it.', button('Add a range', () => add('machines', { id: '', name: '', maker: '', img: '', line: '', intro: '', makerLogo: '', uses: '', makerText: '', models: [] }, 'range'), true)),
+      entries(doc.machines, m => go('machines', m), 'name', 'img', m => [m.maker, m.models.length === 1 ? '1 machine' : `${m.models.length} machines`].filter(Boolean).join(' · '), { min: 1, onremove: m => { doc.needs = doc.needs.filter(n => n.machine !== m.id); dropLinks('#/machines/' + m.id); } }),
     ];
   }
 
-  const productOptions = () => doc.machines.map(m => [m.id, m.name || 'Untitled product']);
+  function rangeView(range) {
+    const addMachine = () => {
+      const one = { id: newId('machine', range.models), name: '', text: '', img: '', about: '', features: '', specs: '' };
+      range.models.push(one);
+      changed();
+      go('machines', range, one);
+    };
+    return [back('All ranges'), head(range.name || 'New range'),
+      box('Machines in this range', h('p', { className: 'hint' }, 'Each one has its own page on the website.'),
+        entries(range.models, d => go('machines', range, d), 'name', 'img', d => d.text, { onremove: d => dropLinks(`#/machines/${range.id}/${d.id}`) }),
+        range.models.length < 40 ? h('div', { className: 'row' }, button('Add a machine', addMachine)) : null),
+      box('About the range',
+        titleField('Name', 'machines', range, 'name', 80),
+        text('Made by', range, 'maker', 100, { note: 'For example: Magic MP, Italy. Also listed under the manufacturers on the home page.' }),
+        photo('Manufacturer’s logo (optional)', range, 'makerLogo', { logo: true, optional: true }),
+        text('One-line summary', range, 'line', 160, { note: 'Shown under the range’s photo on the home page.' }),
+        text('Introduction', range, 'intro', 600, { area: true, note: 'Shown at the top of the range’s own page.' }),
+        text('Typical uses', range, 'uses', 300, { area: true, note: 'Optional. Put each use on its own line.' }),
+        text('About the manufacturer', range, 'makerText', 400, { area: true, note: 'Optional. One or two sentences.' }),
+        photo('Photo', range, 'img'))];
+  }
+
+  const machineView = (range, one) => [
+    h('button', { type: 'button', className: 'back', onclick: () => go('machines', range) }, '← ' + (range.name || 'New range')),
+    head(one.name || 'New machine'),
+    box('',
+      titleField('Name', 'machines', one, 'name', 120, { range }),
+      text('Summary', one, 'text', 600, { area: true, note: 'One sentence. Shown under the name, on the range’s page and in search results.' }),
+      photo('Photo (optional)', one, 'img', { optional: true }),
+      text('Description', one, 'about', 3000, { area: true, note: 'Optional. Leave an empty line between paragraphs.' }),
+      text('Key features', one, 'features', 1500, { area: true, note: 'Optional. Put each feature on its own line.' }),
+      text('Specifications', one, 'specs', 1500, { area: true, note: 'Optional. One on each line, with a colon after its name. For example, Capacity: 200 sleeves' })),
+  ];
+
+  const rangeOptions = () => doc.machines.map(m => [m.id, m.name || 'Untitled range']);
 
   const homeView = () => [
     head('Home page', 'The words on the home page, from top to bottom.'),
     box('Opening', text('Main heading', doc.home, 'heroTitle', 90), text('Text', doc.home, 'heroText', 300, { area: true })),
-    box('Product finder', text('Heading', doc.home, 'finderTitle', 80),
-      parts(doc.needs, 'button', n => [text('Button text', n, 'label', 40), select('Shows this product', productOptions(), n.machine, v => { n.machine = v; })], () => ({ label: '', machine: doc.machines[0].id }), 12)),
+    box('Machine finder', text('Heading', doc.home, 'finderTitle', 80),
+      parts(doc.needs, 'button', n => [text('Button text', n, 'label', 40), select('Shows this range', rangeOptions(), n.machine, v => { n.machine = v; })], () => ({ label: '', machine: doc.machines[0].id }), 12)),
     box('Reasons to choose you', parts(doc.home.facts, 'reason', f => [text('Heading', f, 'title', 60), text('Text', f, 'text', 200, { area: true })], () => ({ title: '', text: '' }), 4, true)),
-    box('Manufacturers', h('p', { className: 'hint' }, 'The names come from “Made by” on each product.'), text('Heading', doc.home, 'makersTitle', 80)),
-    box('Products', text('Heading', doc.home, 'machinesTitle', 80), text('Text', doc.home, 'machinesText', 400, { area: true })),
+    box('Manufacturers', h('p', { className: 'hint' }, 'The names and logos come from each machine range.'), text('Heading', doc.home, 'makersTitle', 80)),
+    box('Machines', text('Heading', doc.home, 'machinesTitle', 80), text('Text', doc.home, 'machinesText', 400, { area: true })),
     box('News', text('Heading', doc.home, 'newsTitle', 80)),
     box('Customer quotes', text('Heading', doc.home, 'customersTitle', 80)),
     box('Your team', text('Heading', doc.home, 'teamTitle', 80), text('Text', doc.home, 'teamText', 1000, { area: true }),
@@ -442,13 +472,13 @@
       text('Person', item, 'who', 80), text('Their role', item, 'role', 200), photo('Company logo', item, 'logo', { logo: true }))];
     return [
       head('Customer quotes', 'Shown on the home page. The first one is open when the page loads.', button('Add a quote', () => add('quotes', { id: '', company: '', logo: '', text: '', who: '', role: '' }, 'customer'), true)),
-      entries('quotes', 'company', 'logo', q => q.who, { logos: true }),
+      entries(doc.quotes, q => go('quotes', q), 'company', 'logo', q => q.who, { logos: true }),
     ];
   }
 
   function linkFields(l, draw) {
-    const pages = [['#top', 'Top of the home page'], ['#machines', 'Home page: products'], ['#news', 'Home page: news'], ['#customers', 'Home page: customer quotes'], ['#people', 'Home page: your team'], ['#/news', 'All news'],
-      ...productOptions().map(([id, name]) => ['#/machines/' + id, 'Product: ' + name]), ...doc.news.map(n => ['#/news/' + n.id, 'Story: ' + (n.title || 'Untitled')])];
+    const pages = [['#top', 'Top of the home page'], ['#machines', 'Home page: machines'], ['#news', 'Home page: news'], ['#customers', 'Home page: customer quotes'], ['#people', 'Home page: your team'], ['#/news', 'All news'],
+      ...doc.machines.flatMap(m => [['#/machines/' + m.id, 'Range: ' + (m.name || 'Untitled')], ...m.models.map(d => [`#/machines/${m.id}/${d.id}`, 'Machine: ' + (d.name || 'Untitled')])]), ...doc.news.map(n => ['#/news/' + n.id, 'Story: ' + (n.title || 'Untitled')])];
     const own = !pages.some(([v]) => v === l.link);
     return [text('Text', l, 'label', 40),
       select('Goes to', [...pages, ['', 'Another web address']], own ? '' : l.link, v => { l.link = v || 'https://'; draw(); }),
@@ -462,7 +492,7 @@
   ];
 
   const footerView = () => [
-    head('Footer', 'The red and black areas at the bottom of every page. Your products and menu are listed there for you.'),
+    head('Footer', 'The red and black areas at the bottom of every page. Your machine ranges and menu are listed there for you.'),
     box('', text('Heading', doc.footer, 'title', 100), text('Phone number', doc.footer, 'phone', 30, { note: 'Also shown at the top of every page.' }), text('Company details', doc.footer, 'company', 300, { area: true })),
     box('Links', links(doc.footer.links, 'link', 10)),
   ];
@@ -522,7 +552,7 @@
 
   /* ---------- Start ---------- */
 
-  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Products', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
+  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Machines', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
 
   ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]())
     .catch(e => door('The admin site cannot open', h('div', { className: 'error', role: 'alert' }, e.message)));

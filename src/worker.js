@@ -1,4 +1,5 @@
-// Handles what is not a file in public/: the published content, uploaded photos, enquiries and the admin site's requests.
+// Handles what is not a file in public/: machine and news pages, the published content, uploaded photos, enquiries and the admin site's requests.
+import { page } from './pages.js';
 export { Site } from './site.js';
 
 export default {
@@ -7,6 +8,6 @@ export default {
     if (pathname === '/admin/api' || pathname === '/enquiry' || pathname === '/live/content.js' || pathname.startsWith('/live/photos/')) {
       return env.SITE.getByName('site').fetch(request);
     }
-    return new Response('Page not found', { status: 404 });
+    return (await page(request, env)) || new Response('Page not found', { status: 404 });
   },
 };

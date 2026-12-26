@@ -46,6 +46,11 @@ export class Site extends DurableObject {
 
   /* ---------- What the website reads ---------- */
 
+  /** For the pages that the server sends complete. */
+  async published() {
+    return (await this.current()).content;
+  }
+
   async publicContent(request) {
     // Until something is published, the website uses public/js/content.js.
     const body = this.kv.get('content') ? `${PREFIX}${JSON.stringify((await this.current()).content)};\n` : '';
@@ -243,7 +248,7 @@ export class Site extends DurableObject {
     let live = this.kv.get('content');
     if (live && (live.level || 1) < LEVEL) {
       const before = live;
-      live = { version: token().slice(0, 16), json: JSON.stringify(upgrade(JSON.parse(before.json), starting)), level: LEVEL };
+      live = { version: token().slice(0, 16), json: JSON.stringify(upgrade(JSON.parse(before.json), starting, before.level || 1)), level: LEVEL };
       this.replaceContent(before.json, live);
     }
     return live ? { version: live.version, content: fillGaps(JSON.parse(live.json), starting) } : { version: 'start', content: starting };
@@ -266,7 +271,9 @@ export class Site extends DurableObject {
   async photos() {
     const uploads = this.sql.exec('SELECT path FROM photos ORDER BY added DESC').toArray().map(p => p.path);
     const { machines, news, quotes, team } = await this.startingContent();
-    return [...uploads, ...new Set([...machines, ...news, ...team, ...quotes, ...machines.flatMap(m => m.models)].map(x => x.img || x.logo).filter(Boolean))];
+    const built = [...machines, ...news, ...team, ...quotes, ...machines.flatMap(m => m.models)].flatMap(x => [x.img, x.logo, x.makerLogo]);
+    // The last one is only used by content published before each machine had its own page.
+    return [...uploads, ...new Set([...built, 'images/models/extrusion-blow-moulding.jpg'].filter(Boolean))];
   }
 
   /* ---------- Limits on failed sign-ins, and on enquiries ---------- */
