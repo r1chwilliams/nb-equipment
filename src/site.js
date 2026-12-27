@@ -1,4 +1,4 @@
-// The website's one database: published content, earlier versions, uploaded photos, enquiries, and the admin account and its sessions.
+// The website's one database: published content, earlier versions, uploaded photos, enquiries, and the admin site's users and their sessions.
 import { DurableObject } from 'cloudflare:workers';
 import { checkContent, photoType } from './check.js';
 import { checkEnquiry, emailEnquiry, emailIsOn } from './enquiry.js';
@@ -10,6 +10,8 @@ const MINUTE = 60 * 1000, HOUR = 60 * MINUTE;
 const IDLE = 2 * HOUR;             // signed out after this long without use
 const LONGEST = 12 * HOUR;         // signed out after this long in any case
 const WINDOW = 15 * MINUTE;        // failed sign-ins are counted, and blocked, over this period
+const INVITE = 7 * 24 * HOUR;      // an invitation link works for this long
+const MAX_USERS = 20;
 const KEEP_VERSIONS = 30;
 const PREFIX = 'window.CONTENT = ';
 const MAX_JSON = 4_000_000, MAX_PHOTO = 6_000_000, MAX_ENQUIRY = 20_000;
@@ -22,7 +24,23 @@ export class Site extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS versions (id TEXT PRIMARY KEY, content TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS photos (path TEXT PRIMARY KEY, data BLOB NOT NULL, added INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS enquiries (id TEXT PRIMARY KEY, received INTEGER NOT NULL, details TEXT NOT NULL, emailed INTEGER NOT NULL DEFAULT 0)');
+    this.moveSingleAccount();
     this.queue = Promise.resolve();
+  }
+
+  /** The admin site first had one account. It becomes the first user, and stays signed in. */
+  moveSingleAccount() {
+    const old = this.kv.get('account');
+    if (!old) return;
+    const { deviceKey, setupHash, ...account } = old;
+    const id = crypto.randomUUID();
+    this.ctx.storage.transactionSync(() => {
+      this.kv.put('access', { deviceKey, setupHash });
+      this.kv.put('users', { [id]: { ...account, id } });
+      this.saveSessions(sessions => { for (const session of Object.values(sessions)) session.user = id; });
+      this.kv.delete('account');
+      this.kv.delete('new-phone');
+    });
   }
 
   async fetch(request) {
@@ -130,15 +148,15 @@ export class Site extends DurableObject {
   }
 
   async handle(action, input, visit) {
-    const account = this.kv.get('account');
+    const access = this.kv.get('access');
     const setupCode = this.env.SETUP_CODE || '';
-    // Open for the first account, and again when the owner puts a new set-up code in Cloudflare.
-    const setupOpen = !account || (setupCode !== '' && !same(sha256(setupCode), account.setupHash));
+    // Open for the first account, and again when someone puts a new set-up code in Cloudflare.
+    const setupOpen = !access || (setupCode !== '' && !same(sha256(setupCode), access.setupHash));
 
     // Open to anyone
     if (action === 'state') {
       const session = this.currentSession(visit);
-      if (session && account) return this.editorState(session.csrf);
+      if (session) return this.editorState(session.csrf, this.users()[session.user]);
       return setupOpen ? { state: 'setup', ready: setupCode.length >= 12 } : { state: 'login' };
     }
     if (action === 'setup-start' || action === 'setup-finish') {
@@ -150,23 +168,40 @@ export class Site extends DurableObject {
         this.countFailure(who);
         throw new Refused('That set-up code is not right.', 403);
       }
-      const email = String(input.email ?? '').trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new Refused('Enter your email address.');
+      const email = checkEmail(input.email);
       const password = checkNewPassword(input.password);
-      if (action === 'setup-start') return this.startPhone(email);
-      const phone = this.confirmPhone(input.code);
+      if (action === 'setup-start') return this.startPhone('setup', email);
+      const phone = this.confirmPhone('setup', input.code);
       const { codes, hashes } = newRecoveryCodes();
-      this.kv.put('account', { email, password: await hashPassword(password), ...phone, recovery: hashes, deviceKey: token(), setupHash: sha256(setupCode) });
-      return { ...(await this.editorState(this.startSession(visit, true))), recovery: codes };
+      const user = { id: crypto.randomUUID(), email, password: await hashPassword(password), ...phone, recovery: hashes };
+      // This replaces any user with the same email. Everyone else keeps their own sign-in, but has to use it again.
+      const others = Object.entries(this.users()).filter(([, u]) => u.email !== email);
+      this.kv.put('users', { ...Object.fromEntries(others), [user.id]: user });
+      this.kv.put('access', { deviceKey: token(), setupHash: sha256(setupCode) });
+      this.kv.delete('sessions');
+      return { ...(await this.editorState(this.startSession(visit, user), user)), recovery: codes };
     }
     if (action === 'login') {
-      if (!account) throw new Refused('The admin site is not set up yet.', 403);
-      await this.checkCredentials(account, visit, input, true);
-      return this.editorState(this.startSession(visit));
+      if (!access) throw new Refused('The admin site is not set up yet.', 403);
+      const email = String(input.email ?? '').trim().toLowerCase();
+      const user = await this.checkCredentials(Object.values(this.users()).find(u => u.email === email), visit, input);
+      return this.editorState(this.startSession(visit, user), user);
+    }
+    if (action === 'invite' || action === 'invite-start' || action === 'invite-finish') {
+      const user = this.invited(input.invite);
+      if (action === 'invite') return { email: user.email };
+      const password = checkNewPassword(input.password);
+      if (action === 'invite-start') return this.startPhone(user.id, user.email);
+      const phone = this.confirmPhone(user.id, input.code);
+      const { codes, hashes } = newRecoveryCodes();
+      const { invite, ...rest } = user;
+      const joined = { ...rest, password: await hashPassword(password), ...phone, recovery: hashes };
+      this.saveUser(joined);
+      return { ...(await this.editorState(this.startSession(visit, joined), joined)), recovery: codes };
     }
 
     // Signed in only, from here down
-    this.requireSession(visit);
+    const user = this.requireSession(visit);
 
     switch (action) {
       case 'logout':
@@ -214,20 +249,50 @@ export class Site extends DurableObject {
 
       case 'password': {
         const password = checkNewPassword(input.new);
-        const checked = await this.checkCredentials(account, visit, input);
-        this.kv.put('account', { ...checked, password: await hashPassword(password) });
-        return { csrf: this.startSession(visit, true) };
+        const checked = await this.checkCredentials(user, visit, input);
+        this.saveUser({ ...checked, password: await hashPassword(password) });
+        return { csrf: this.startSession(visit, checked, true) };
       }
 
       case 'phone-start':
-        await this.checkCredentials(account, visit, input);
-        return this.startPhone(account.email);
+        await this.checkCredentials(user, visit, input);
+        return this.startPhone(user.id, user.email);
 
       case 'phone-finish': {
-        const phone = this.confirmPhone(input.code);
+        const phone = this.confirmPhone(user.id, input.code);
         const { codes, hashes } = newRecoveryCodes();
-        this.kv.put('account', { ...account, ...phone, recovery: hashes });
-        return { csrf: this.startSession(visit, true), recovery: codes };
+        this.saveUser({ ...user, ...phone, recovery: hashes });
+        return { csrf: this.startSession(visit, user, true), recovery: codes };
+      }
+
+      case 'users':
+        return { users: this.listUsers() };
+
+      // Both of these give someone a way in, so they need a password and a code, not only an open session.
+      case 'user-add': {
+        const email = checkEmail(input.email);
+        const users = Object.values(this.users());
+        if (users.some(u => u.email === email)) throw new Refused('That email address is already on the list.');
+        if (users.length >= MAX_USERS) throw new Refused(`The limit is ${MAX_USERS} users. Remove someone first.`);
+        await this.checkCredentials(user, visit, input);
+        return this.inviteUser({ id: crypto.randomUUID(), email });
+      }
+
+      case 'user-reset': {
+        const { id, email } = this.otherUser(input.id, user);
+        await this.checkCredentials(user, visit, input);
+        // Their old password and phone stop working now, in case they were lost or stolen.
+        this.signOutUser(id);
+        return this.inviteUser({ id, email });
+      }
+
+      case 'user-remove': {
+        const { id } = this.otherUser(input.id, user);
+        const users = this.users();
+        delete users[id];
+        this.kv.put('users', users);
+        this.signOutUser(id);
+        return { users: this.listUsers() };
       }
     }
     throw new Refused('Unknown request.', 404);
@@ -263,8 +328,8 @@ export class Site extends DurableObject {
     });
   }
 
-  async editorState(csrf) {
-    return { state: 'in', csrf, ...(await this.current()) };
+  async editorState(csrf, user) {
+    return { state: 'in', csrf, user: { id: user.id, email: user.email }, ...(await this.current()) };
   }
 
   /** Every photo that can be used: uploads, newest first, then the ones the website came with. */
@@ -280,12 +345,12 @@ export class Site extends DurableObject {
 
   /**
    * Who a failed sign-in counts against. A browser that has signed in before has its own count, so
-   * someone else's failures (from a shared address, for example) cannot block the owner.
+   * someone else's failures (from a shared address, for example) cannot block them.
    */
   who({ device, address }) {
-    const account = this.kv.get('account');
+    const access = this.kv.get('access');
     const [id, mark] = device.split('.');
-    if (account && id && mark && same(sign(account.deviceKey, id), mark)) return `device ${id}`;
+    if (access && id && mark && same(sign(access.deviceKey, id), mark)) return `device ${id}`;
     return `address ${addressRange(address)}`;
   }
 
@@ -314,52 +379,91 @@ export class Site extends DurableObject {
     this.kv.put('failures', all);
   }
 
-  /* ---------- Account ---------- */
+  /* ---------- Users ---------- */
 
-  /** Checks the password and code together, and never says which one was wrong. Returns the account with the code used up. */
-  async checkCredentials(account, visit, { email, password, code }, needsEmail = false) {
+  users() {
+    return this.kv.get('users') || {};
+  }
+
+  saveUser(user) {
+    this.kv.put('users', { ...this.users(), [user.id]: user });
+  }
+
+  listUsers() {
+    return Object.values(this.users())
+      .map(({ id, email, password, invite, lastSignIn }) => ({ id, email, joined: Boolean(password), inviteEnds: invite?.ends, lastSignIn }))
+      .sort((a, b) => a.email.localeCompare(b.email));
+  }
+
+  /** Nobody can remove or reset themselves, so there is always someone who can sign in. */
+  otherUser(id, me) {
+    const user = Object.values(this.users()).find(u => u.id === id);
+    if (!user) throw new Refused('That user is no longer on the list.', 404);
+    if (user.id === me.id) throw new Refused('You cannot do that to your own sign-in. Use Security to change it.', 403);
+    return user;
+  }
+
+  /** Saves someone who has yet to choose a password. Only a hash of the link's code is kept, so the link is shown once. */
+  inviteUser(user) {
+    const code = token(), ends = Date.now() + INVITE;
+    this.saveUser({ ...user, invite: { hash: sha256(code), ends } });
+    return { invite: code, email: user.email, ends, users: this.listUsers() };
+  }
+
+  invited(code) {
+    const hash = sha256(String(code ?? ''));
+    const user = Object.values(this.users()).find(u => u.invite && u.invite.ends > Date.now() && same(u.invite.hash, hash));
+    if (!user) throw new Refused('This invitation link has been used or has run out. Ask for a new one.', 403);
+    return user;
+  }
+
+  /** Checks the password and code together, and never says which one was wrong. Returns the user with the code used up. */
+  async checkCredentials(user, visit, { password, code }) {
     const who = this.who(visit);
     this.checkLimit(who, 5);
-    this.checkLimit('code', 10);
-    const known = !needsEmail || same(String(email ?? '').trim().toLowerCase(), account.email);
-    const right = (await passwordMatches(String(password ?? '').slice(0, 200), account.password)) && known;
-    const used = right ? this.useCode(account, tidyCode(code)) : null;
+    // An unknown email address takes as long to refuse as a wrong password, so it cannot be told apart.
+    const right = await passwordMatches(String(password ?? '').slice(0, 200), user?.password || NO_PASSWORD);
+    const codes = `code ${user?.id}`;
+    if (right) this.checkLimit(codes, 10);
+    const used = right ? this.useCode(user, tidyCode(code)) : null;
     if (!used) {
-      // Wrong codes with the right password are also counted for everyone together, because whoever is
-      // trying already has the password and could spread guesses over many addresses.
-      this.countFailure(...(right ? [who, 'code'] : [who]));
+      // Wrong codes with the right password are also counted for the user, from any address, because
+      // whoever is trying already has the password and could spread guesses over many addresses.
+      this.countFailure(...(right ? [who, codes] : [who]));
       throw new Refused('Those details are not right. Check them, and use a fresh code from your phone.', 403);
     }
-    this.kv.put('account', used);
-    this.clearFailures(who, 'code');
+    this.saveUser(used);
+    this.clearFailures(who, codes);
     return used;
   }
 
-  useCode(account, code) {
+  useCode(user, code) {
     if (/^\d{6}$/.test(code)) {
-      const lastStep = matchPhoneCode(account.secret, code, account.lastStep);
-      return lastStep === null ? null : { ...account, lastStep };
+      const lastStep = matchPhoneCode(user.secret, code, user.lastStep);
+      return lastStep === null ? null : { ...user, lastStep };
     }
-    const recovery = account.recovery.filter(h => h !== sha256(code));
-    return recovery.length === account.recovery.length ? null : { ...account, recovery };
+    const recovery = user.recovery.filter(h => h !== sha256(code));
+    return recovery.length === user.recovery.length ? null : { ...user, recovery };
   }
 
-  startPhone(email) {
+  /** @param whose the user's id, or "setup" */
+  startPhone(whose, email) {
     const secret = newSecret();
-    this.kv.put('new-phone', { secret, time: Date.now() });
+    this.kv.put(`new-phone ${whose}`, { secret, time: Date.now() });
     return { secret, uri: `otpauth://totp/${encodeURIComponent(`NB Equipment:${email}`)}?secret=${secret}&issuer=${encodeURIComponent('NB Equipment')}` };
   }
 
-  confirmPhone(code) {
-    const phone = this.kv.get('new-phone');
+  confirmPhone(whose, code) {
+    const key = `new-phone ${whose}`;
+    const phone = this.kv.get(key);
     if (!phone || phone.time < Date.now() - 30 * MINUTE) throw new Refused('That took too long. Start again.');
-    this.checkLimit('new-phone', 10);
+    this.checkLimit(key, 10);
     const lastStep = matchPhoneCode(phone.secret, tidyCode(code));
     if (lastStep === null) {
-      this.countFailure('new-phone');
+      this.countFailure(key);
       throw new Refused('That code is not right. Use the newest code in your phone app.');
     }
-    this.kv.delete('new-phone');
+    this.kv.delete(key);
     return { secret: phone.secret, lastStep };
   }
 
@@ -373,29 +477,45 @@ export class Site extends DurableObject {
   }
 
   /** Signs this browser in and returns the token its next requests must carry. */
-  startSession(visit, signOutOthers = false) {
+  startSession(visit, user, signOutOthers = false) {
     const id = token(), csrf = token(), device = token().slice(0, 32);
     this.saveSessions(sessions => {
-      for (const key of Object.keys(sessions)) if (signOutOthers || key === sha256(visit.session)) delete sessions[key];
-      sessions[sha256(id)] = { csrf, started: Date.now(), seen: Date.now() };
+      for (const [key, s] of Object.entries(sessions)) if ((signOutOthers && s.user === user.id) || key === sha256(visit.session)) delete sessions[key];
+      sessions[sha256(id)] = { user: user.id, csrf, started: Date.now(), seen: Date.now() };
     });
-    visit.cookies.push(cookie('nb_admin', id), cookie('nb_device', `${device}.${sign(this.kv.get('account').deviceKey, device)}`, 180 * 86400));
+    this.saveUser({ ...this.users()[user.id], lastSignIn: Date.now() });
+    visit.cookies.push(cookie('nb_admin', id), cookie('nb_device', `${device}.${sign(this.kv.get('access').deviceKey, device)}`, 180 * 86400));
     return csrf;
   }
 
   currentSession(visit) {
     const key = sha256(visit.session);
     const session = (this.kv.get('sessions') || {})[key];
-    if (!session || !isFresh(session)) return null;
+    if (!session || !isFresh(session) || !this.users()[session.user]) return null;
     if (session.seen < Date.now() - MINUTE) this.saveSessions(sessions => { sessions[key].seen = Date.now(); });
     return session;
   }
 
+  signOutUser(id) {
+    this.saveSessions(sessions => { for (const [key, s] of Object.entries(sessions)) if (s.user === id) delete sessions[key]; });
+  }
+
+  /** The user who is signed in. */
   requireSession(visit) {
     const session = this.currentSession(visit);
     if (!session) throw new Refused('You have been signed out. Sign in again to carry on.', 401);
     if (!same(session.csrf, visit.csrf)) throw new Refused('Reload the page and try again.', 403);
+    return this.users()[session.user];
   }
+}
+
+/** Matches no password. */
+const NO_PASSWORD = { salt: '00'.repeat(16), hash: '' };
+
+function checkEmail(value) {
+  const email = String(value ?? '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new Refused('Enter an email address.');
+  return email;
 }
 
 const isFresh = s => s.seen > Date.now() - IDLE && s.started > Date.now() - LONGEST;

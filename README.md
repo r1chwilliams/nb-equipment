@@ -37,7 +37,7 @@ An address is made from the name in the admin site, and stays the same once publ
 
 ## The admin site
 
-It is at `/admin/`. It shows enquiries, and edits news, machine ranges and the machines in them, home page text, customer quotes, the menu and the footer. **Publish** puts the changes on the website.
+It is at `/admin/`. It shows enquiries, and edits news, machine ranges and the machines in them, home page text, customer quotes, the menu and the footer, and manages who can sign in. **Publish** puts the changes on the website.
 
 Once something has been published, `public/js/content.js` is no longer used. Published content and photos live in Cloudflare, not in this repository. A field added to the website later takes its text from `public/js/content.js` until you publish again.
 
@@ -47,13 +47,22 @@ Once something has been published, `public/js/content.js` is no longer used. Pub
 2. Open `/admin/` and enter that code, your email and a password.
 3. Scan the QR code with an authenticator app, and save the recovery codes it shows.
 
+### Adding users
+
+Everyone who can sign in has full access, including to users. Under **Users**, type someone's email address to get an invitation link, and send it to them yourself. The link works once, for 7 days. It lets them choose a password and connect their own phone.
+
+Removing someone signs them out straight away. You cannot remove yourself.
+
 ### Locked out
 
-Use a recovery code in place of the phone code. If those are lost too, change `SETUP_CODE` in Cloudflare to a new value and open `/admin/` to set up again. The website's content is not affected.
+Use a recovery code in place of the phone code. If you have lost those too, another user can make you a **New link** under **Users**.
+
+If nobody can sign in, change `SETUP_CODE` in Cloudflare to a new value and open `/admin/` to set up again, with the same email address to replace your old sign-in. Everyone is signed out, but the website's content and other users are kept.
 
 ### How it is protected
 
 - Password (stored hashed, with scrypt) plus a phone code on every sign-in. Each code works once.
+- Adding a user or making a new link needs your password and a phone code.
 - Five failed sign-ins block that address for 15 minutes.
 - Sessions end after 2 hours without use. Cookies are secure, HTTP-only and same-site, and each change carries a session token.
 - The server checks every field and link. Uploads must be JPEG or PNG, and are only ever served as pictures.
