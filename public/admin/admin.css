@@ -91,10 +91,10 @@ dialog.door-dialog{width:min(470px,calc(100% - 24px));padding:0;background:none}
 
 /* Formatted text */
 .rich{border:1px solid #7b7f84;border-radius:12px;background:#fff;font-weight:400;transition:border-color .2s,box-shadow .2s}
-.rich:focus-within{border-color:#22262a;box-shadow:0 0 0 4px rgba(34,38,42,.16)}
-.tools-bar{position:sticky;top:65px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px;border-bottom:1px solid #d9dbde;border-radius:11px 11px 0 0;background:#fff}
+.rich:focus-within{border-color:var(--graphite);box-shadow:0 0 0 4px rgba(32,40,50,.16)}
+.tools-bar{position:sticky;top:65px;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px;border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;background:#fff}
 .tools-bar select{width:auto;min-height:44px;margin-right:6px;font-weight:600;font-size:15px}
-.tools-bar .icon{border-radius:10px}.tools-bar .icon[aria-pressed=true]{background:#22262a;color:#fff}
+.tools-bar .icon{border-radius:10px}.tools-bar .icon[aria-pressed=true]{background:var(--graphite);color:#fff}
 .paper .ProseMirror{min-height:280px;padding:22px 24px 28px;outline:none;font-size:17px;line-height:1.6;white-space:break-spaces;overflow-wrap:anywhere;font-variant-ligatures:none}
 .paper .ProseMirror>:first-child{margin-top:0}
 .paper p{margin:12px 0}.paper h2{margin:30px 0 8px}.paper h3{margin:22px 0 6px;font-size:18px;line-height:1.3}
