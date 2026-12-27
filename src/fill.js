@@ -2,7 +2,7 @@ import { newId } from '../public/js/pages.js';
 
 // Content published before a field was added does not have it. This fills those gaps from the starting content.
 export function fillGaps(content, starting) {
-  return { ...content, home: { ...starting.home, ...content.home }, machines: content.machines.map(m => fillRange(m, starting.machines.find(x => x.id === m.id))) };
+  return { ...content, privacy: content.privacy ?? starting.privacy, home: { ...starting.home, ...content.home }, machines: content.machines.map(m => fillRange(m, starting.machines.find(x => x.id === m.id))) };
 }
 
 function fillRange(range, from) {
@@ -16,13 +16,14 @@ function fillRange(range, from) {
 
 /* ---------- One-time updates for content that was published before a change to the website ---------- */
 
-export const LEVEL = 3;
+export const LEVEL = 4;
 
 /** Brings in new wording where the old wording was never edited, and adds new entries. Edited text is kept. */
 export function upgrade(content, starting, level) {
   const next = fillGaps(content, starting);
   if (level < 2) designReview(next, starting);
   if (level < 3) machinePages(next, starting);
+  if (level < 4) privacyPage(next);
   return next;
 }
 
@@ -73,4 +74,11 @@ function machinePages(next, starting) {
       range.models.splice(i && before < 0 ? range.models.length : before + 1, 0, d);
     });
   }
+}
+
+// Level 4: the privacy policy has its own page here, instead of on the website before this one.
+function privacyPage(next) {
+  const own = l => (/^https?:\/\/(www\.)?nbequipment\.co\.uk\/privacy-policy\.html$/i.test(l.link) ? { ...l, link: '#/privacy-policy' } : l);
+  next.menu = next.menu.map(own);
+  next.footer = { ...next.footer, links: next.footer.links.map(own) };
 }

@@ -1,5 +1,5 @@
-// Sends machine and news pages complete, with their own title and description, so search engines and shared links can read them.
-import { address, allPaths, esc, pageAt } from '../public/js/pages.js';
+// Sends machine, news and privacy policy pages complete, with their own title and description, so search engines and shared links can read them.
+import { address, allPaths, esc, pageAt, PRIVACY } from '../public/js/pages.js';
 
 const NAME = 'NB Equipment';
 
@@ -8,7 +8,9 @@ export async function page(request, env) {
   const { origin, pathname } = new URL(request.url);
   if (pathname === '/robots.txt') return new Response(`User-agent: *\nDisallow: /admin/\n\nSitemap: ${origin}/sitemap.xml\n`);
   const isMap = pathname === '/sitemap.xml';
-  if (!isMap && !/^\/(machines|news)(\/|$)/.test(pathname)) return null;
+  // The policy's address on the website before this one
+  if (pathname === `${PRIVACY}.html`) return Response.redirect(origin + PRIVACY, 301);
+  if (!isMap && !/^\/(machines|news|privacy-policy)(\/|$)/.test(pathname)) return null;
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Unknown request', { status: 405, headers: { Allow: 'GET, HEAD' } });
 
   const tidy = pathname.replace(/\/+$/, '');

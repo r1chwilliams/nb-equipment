@@ -29,8 +29,6 @@ $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '
 $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
 $('foot-links').innerHTML = items(FOOTER.links);
 $('foot-more').hidden = !FOOTER.links.length;
-const privacy = FOOTER.links.find(l => /privacy/i.test(l.label));
-if (privacy) $('privacy').innerHTML = ` <a href="${esc(address(privacy.link))}" target="_blank" rel="noopener">Read our privacy policy</a>.`;
 
 /* ---------- Home page ---------- */
 
@@ -81,7 +79,7 @@ if (QUOTES.length) showQuote(QUOTES[0].id);
 
 /* ---------- Navigation ---------- */
 
-// Machines and news have their own addresses. Everything else is the home page, or a section of it.
+// Machines, news and the privacy policy have their own addresses. Everything else is the home page, or a section of it.
 const read = url => pageAt(url.pathname.replace(/\/+$/, ''), window.CONTENT) || { path: '/', section: url.hash.slice(1) };
 
 let current = read(location), step = history.state?.step || 0;
@@ -150,7 +148,7 @@ addEventListener('popstate', () => {
 function follow(e, link) {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target || link.origin !== location.origin) return;
   const url = new URL(link.href);
-  if (url.pathname !== '/' && !/^\/(machines|news)\//.test(url.pathname + '/')) return;
+  if (url.pathname !== '/' && !/^\/(machines|news|privacy-policy)\//.test(url.pathname + '/')) return;
   e.preventDefault();
   if (url.href !== location.href) {
     scrolls[step] = scrollY;
@@ -166,23 +164,29 @@ function closeMenu() { menu.hidden = true; burger.setAttribute('aria-expanded', 
 burger.addEventListener('click', () => { menu.hidden = !menu.hidden; burger.setAttribute('aria-expanded', String(!menu.hidden)); });
 
 const form = $('enquiry-form'), sent = $('sent');
+
+function enquire(model = '') {
+  closeMenu();
+  const { machine } = current;
+  for (const choice of form.elements.machine) choice.checked = Boolean(machine) && choice.value === machine.name;
+  $('model').value = model;
+  $('asking').textContent = `You are asking about: ${model}`;
+  $('asking').hidden = !model;
+  form.hidden = false;
+  sent.hidden = true;
+  $('problem').hidden = true;
+  dialog.showModal();
+}
+
 document.addEventListener('click', e => {
+  // A link to "/#enquire", in the menu or a page's text, opens the enquiry panel too.
+  const ask = e.target.closest('[data-enquire], a[href="/#enquire"]');
+  if (ask) {
+    e.preventDefault();
+    return enquire(ask.dataset.enquire);
+  }
   const link = e.target.closest('a[href]');
   if (link) follow(e, link);
-  const ask = e.target.closest('[data-enquire]');
-  if (ask) {
-    closeMenu();
-    const { machine } = current;
-    for (const choice of form.elements.machine) choice.checked = Boolean(machine) && choice.value === machine.name;
-    const model = ask.dataset.enquire;
-    $('model').value = model;
-    $('asking').textContent = `You are asking about: ${model}`;
-    $('asking').hidden = !model;
-    form.hidden = false;
-    sent.hidden = true;
-    $('problem').hidden = true;
-    dialog.showModal();
-  }
 });
 $('close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
@@ -231,3 +235,4 @@ document.addEventListener('pointermove', e => {
 
 draw(current);
 if (current.section) place(current);
+if (current.section === 'enquire') enquire();

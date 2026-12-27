@@ -9,13 +9,13 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 | File | What it holds |
 | --- | --- |
 | `public/index.html` | The page frame, enquiry panel and section layout |
-| `public/js/content.js` | The starting content: machine ranges and machines, news, quotes, home page text, menu and footer |
-| `public/js/pages.js` | The machine and news pages, used by both the server and the browser |
+| `public/js/content.js` | The starting content: machine ranges and machines, news, quotes, home page text, menu, footer and privacy policy |
+| `public/js/pages.js` | The machine, news and privacy policy pages, used by both the server and the browser |
 | `public/js/site.js` | The home page, navigation and transitions |
 | `public/css/site.css` | Colours, type and layout |
 | `public/images/` | Photos and logos |
-| `public/admin/` | The admin screens |
-| `src/` | The server part: sign-in, checks, published content, uploaded photos, enquiries, and sending machine and news pages complete |
+| `public/admin/` | The admin screens. `editor.js` is the formatted text editor, built on ProseMirror, which is kept in `prosemirror.js` |
+| `src/` | The server part: sign-in, checks, published content, uploaded photos, enquiries, and sending machine, news and privacy policy pages complete |
 | `wrangler.jsonc` | Cloudflare settings |
 
 ## Putting it online
@@ -31,13 +31,14 @@ The first deploy creates the database, and its data is kept between deploys. Eac
 | `/machines/bag-making` | A machine range |
 | `/machines/bag-making/ts-1600` | A machine |
 | `/news`, `/news/magic-mea-t40` | All news, and a story |
+| `/privacy-policy` | The privacy policy. The address on the old website, `/privacy-policy.html`, goes to it |
 | `/sitemap.xml`, `/robots.txt` | For search engines, always up to date with what is published |
 
 An address is made from the name in the admin site, and stays the same once published. The older `#/machines/...` addresses go to the new ones.
 
 ## The admin site
 
-It is at `/admin/`. It shows enquiries, and edits news, machine ranges and the machines in them, home page text, customer quotes, the menu and the footer. **Publish** puts the changes on the website.
+It is at `/admin/`. It shows enquiries, and edits news, machine ranges and the machines in them, home page text, customer quotes, the menu, the footer and the privacy policy. **Publish** puts the changes on the website.
 
 Once something has been published, `public/js/content.js` is no longer used. Published content and photos live in Cloudflare, not in this repository. A field added to the website later takes its text from `public/js/content.js` until you publish again.
 
@@ -56,7 +57,7 @@ Use a recovery code in place of the phone code. If those are lost too, change `S
 - Password (stored hashed, with scrypt) plus a phone code on every sign-in. Each code works once.
 - Five failed sign-ins block that address for 15 minutes.
 - Sessions end after 2 hours without use. Cookies are secure, HTTP-only and same-site, and each change carries a session token.
-- The server checks every field and link. Uploads must be JPEG or PNG, and are only ever served as pictures.
+- The server checks every field and link, and lets only simple formatting through in the privacy policy. Uploads must be JPEG or PNG, and are only ever served as pictures.
 - The previous version of the content is kept at each publish, up to 30.
 
 ### Trying it on your own computer

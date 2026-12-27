@@ -1,5 +1,6 @@
 // The admin screens. They edit a copy of the website's content, and "Publish" sends it to the server to be checked and saved.
-import { newId } from '../js/pages.js';
+import { newId, PRIVACY } from '../js/pages.js';
+import { isLink, richEditor } from './editor.js';
 
 (() => {
   const app = document.getElementById('app'), toastBox = document.getElementById('toast');
@@ -18,7 +19,10 @@ import { newId } from '../js/pages.js';
     return el;
   }
 
-  const ICONS = { up: 'M10 16V4M5 9l5-5 5 5', down: 'M10 4v12M5 11l5 5 5-5', bin: 'M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11', close: 'M5 5l10 10M15 5L5 15' };
+  const ICONS = { up: 'M10 16V4M5 9l5-5 5 5', down: 'M10 4v12M5 11l5 5 5-5', bin: 'M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11', close: 'M5 5l10 10M15 5L5 15',
+    bold: 'M6 4h5a3 3 0 0 1 0 6H6zM6 10h6a3 3 0 0 1 0 6H6z', italic: 'M8 4h6M6 16h6M11 4L9 16', link: 'M8.5 11.5a3 3 0 0 0 4.3 0l2.4-2.4a3 3 0 0 0-4.3-4.3l-.9.9M11.5 8.5a3 3 0 0 0-4.3 0l-2.4 2.4a3 3 0 0 0 4.3 4.3l.9-.9',
+    bullets: 'M8 5h9M8 10h9M8 15h9M3.5 5h.01M3.5 10h.01M3.5 15h.01', numbers: 'M9 5h8M9 10h8M9 15h8M3 4l1.5-1v5M3 12.5c.3-1.3 2.6-1.2 2.4.2C5.3 13.8 3 15 3 16h2.6',
+    indent: 'M9 5h8M9 10h8M9 15h8M3 7l3 3-3 3', outdent: 'M9 5h8M9 10h8M9 15h8M6 7l-3 3 3 3', undo: 'M7 4L3 8l4 4M3 8h8a4.5 4.5 0 0 1 0 9H8', redo: 'M13 4l4 4-4 4M17 8H9a4.5 4.5 0 0 0 0 9h3' };
   function icon(name, label, onclick, disabled = false) {
     const b = h('button', { type: 'button', className: 'icon', title: label, 'aria-label': label, onclick, disabled });
     b.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
@@ -476,9 +480,12 @@ import { newId } from '../js/pages.js';
     ];
   }
 
-  function linkFields(l, draw) {
-    const pages = [['#top', 'Top of the home page'], ['#machines', 'Home page: machines'], ['#news', 'Home page: news'], ['#customers', 'Home page: customer quotes'], ['#people', 'Home page: your team'], ['#/news', 'All news'],
+  /** The website's own pages and sections, for choosing where a link goes. */
+  const ownPages = () => [['#top', 'Top of the home page'], ['#machines', 'Home page: machines'], ['#news', 'Home page: news'], ['#customers', 'Home page: customer quotes'], ['#people', 'Home page: your team'], ['#enquire', 'Enquiry form'], ['#/news', 'All news'], ['#' + PRIVACY, 'Privacy policy'],
       ...doc.machines.flatMap(m => [['#/machines/' + m.id, 'Range: ' + (m.name || 'Untitled')], ...m.models.map(d => [`#/machines/${m.id}/${d.id}`, 'Machine: ' + (d.name || 'Untitled')])]), ...doc.news.map(n => ['#/news/' + n.id, 'Story: ' + (n.title || 'Untitled')])];
+
+  function linkFields(l, draw) {
+    const pages = ownPages();
     const own = !pages.some(([v]) => v === l.link);
     return [text('Text', l, 'label', 40),
       select('Goes to', [...pages, ['', 'Another web address']], own ? '' : l.link, v => { l.link = v || 'https://'; draw(); }),
@@ -495,6 +502,46 @@ import { newId } from '../js/pages.js';
     head('Footer', 'The red and black areas at the bottom of every page. Your machine ranges and menu are listed there for you.'),
     box('', text('Heading', doc.footer, 'title', 100), text('Phone number', doc.footer, 'phone', 30, { note: 'Also shown at the top of every page.' }), text('Company details', doc.footer, 'company', 300, { area: true })),
     box('Links', links(doc.footer.links, 'link', 10)),
+  ];
+
+  /** Asks where a link in formatted text goes. Gives back its address, '' to remove the link, or null if nothing was chosen. */
+  function pickLink(link, isNew) {
+    return new Promise(resolve => {
+      let answer = null;
+      const pages = ownPages(), other = !pages.some(([v]) => v === link);
+      const typed = h('input', { name: 'typed', value: other ? link.replace(/^(mailto|tel):/, '') : '', maxLength: 500, autocapitalize: 'off', spellcheck: false });
+      const typedField = h('label', { className: 'fld' }, 'Address', h('small', {}, 'A web address, an email address or a phone number.'), typed);
+      const to = h('select', { name: 'to', onchange: () => { typedField.hidden = Boolean(to.value); if (!to.value) typed.focus(); } }, [['', 'A web, email or phone address'], ...pages].map(([v, t]) => h('option', { value: v }, t)));
+      to.value = other ? '' : link;
+      typedField.hidden = !other;
+      const d = h('dialog', { className: 'link-dialog', 'aria-label': 'Link', onclose: () => { d.remove(); resolve(answer); } },
+        h('div', { className: 'head' }, h('h2', {}, 'Link'), icon('close', 'Close', () => d.close())),
+        isNew && !link ? h('p', { className: 'hint' }, 'To turn words into a link, close this and select them first. Otherwise the address itself is added.') : null,
+        form([h('label', { className: 'fld' }, 'Goes to', to), typedField], 'Save link', async () => {
+          const chosen = to.value || fullLink(typed.value.trim());
+          if (!isLink(chosen)) throw new Error('Type a full address. For example, www.ico.org.uk, name@example.co.uk or 0117 382 8922.');
+          answer = chosen;
+          d.close();
+        }),
+        link ? h('div', { className: 'row' }, button('Remove link', () => { answer = ''; d.close(); })) : null);
+      document.body.append(d);
+      d.showModal();
+      if (other) typed.focus();
+    });
+  }
+
+  /** Lets people type an address the way they would write it. */
+  function fullLink(typed) {
+    if (/^[^\s@:/]+@[^\s@/]+\.[^\s@/]+$/.test(typed)) return 'mailto:' + typed;
+    if (/^\+?[\d ()]{6,}$/.test(typed)) return 'tel:' + typed.replace(/[()]/g, '');
+    if (/^[^\s:/@#]+\.[^\s:@]+$/.test(typed)) return 'https://' + typed;
+    return typed.startsWith('#') ? '' : typed;
+  }
+
+  const privacyView = () => [
+    head('Privacy policy', 'Its own page on the website, linked from the enquiry form. The date at the end of the text does not change by itself.', h('a', { className: 'btn', href: '..' + PRIVACY, target: '_blank' }, 'View page')),
+    box('', text('Title', doc.privacy, 'title', 80),
+      h('div', { className: 'fld', role: 'group', 'aria-label': 'Text' }, 'Text', richEditor({ h, icon, label: 'Privacy policy text', html: doc.privacy.body, pickLink, onchange: html => { doc.privacy.body = html; changed(); } }))),
   ];
 
   function enquiriesView() {
@@ -552,7 +599,7 @@ import { newId } from '../js/pages.js';
 
   /* ---------- Start ---------- */
 
-  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Machines', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
+  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Machines', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], privacy: ['Privacy policy', privacyView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
 
   ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]())
     .catch(e => door('The admin site cannot open', h('div', { className: 'error', role: 'alert' }, e.message)));
