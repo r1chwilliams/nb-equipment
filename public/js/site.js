@@ -1,5 +1,6 @@
 // Draws the home page from window.CONTENT and runs navigation, page transitions and the enquiry panel.
-import { address, arrow, day, esc, machinePath, newsPath, pageAt } from './pages.js';
+import { slider, startBending } from './glass.js';
+import { address, arrow, day, esc, machinePath, mirror, newsPath, pageAt } from './pages.js';
 
 const $ = id => document.getElementById(id);
 // Addresses from before each page had its own.
@@ -23,6 +24,9 @@ for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; a.tex
 
 const menuLinks = MENU.map(l => `<a class="navl" href="${esc(address(l.link))}">${esc(l.label)}</a>`).join('');
 $('links').innerHTML = menuLinks;
+const slideMenu = slider($('links'));
+for (const type of ['pointerover', 'focusin']) $('links').addEventListener(type, e => { const link = e.target.closest('a'); if (link) slideMenu(link); });
+for (const type of ['pointerleave', 'focusout']) $('links').addEventListener(type, () => slideMenu(null));
 menu.innerHTML = menuLinks + `<a class="navl" href="${esc(tel)}">Call ${esc(FOOTER.phone)}</a>`;
 const items = links => links.map(l => `<li><a href="${esc(address(l.link))}">${esc(l.label)}</a></li>`).join('');
 $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#' + machinePath(m) })));
@@ -34,7 +38,8 @@ $('foot-more').hidden = !FOOTER.links.length;
 
 function showNeed(id) {
   const m = MACHINES.find(x => x.id === id);
-  for (const b of $('needs').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+  for (const b of $('needs').querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', b.dataset.id === id);
+  slideNeed($('needs').querySelector('[aria-pressed=true]'));
   $('matched').innerHTML = `<div class="match swap"><img src="/${m.img}" alt=""><div class="match-t"><strong>${esc(m.name)}</strong>Made by ${esc(m.maker)}</div><a class="cta" href="${machinePath(m)}">See machines ${arrow()}</a></div>`;
 }
 
@@ -45,9 +50,10 @@ function showQuote(id) {
 }
 
 $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
+const slideNeed = slider($('needs'));
 $('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
 $('facts').hidden = !HOME.facts.length;
-$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="/${m.img}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span><span class="by">${esc(m.maker)}</span><span class="view">View details</span></a>`).join('');
+$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="/${m.img}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="under">${mirror(m.img)}<span class="plate" data-glass><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span><span class="by">${esc(m.maker)}</span><span class="view">View details</span></span></span></a>`).join('');
 
 // One entry for each manufacturer, apart from NB Equipment itself, and one for each logo. Without a logo, "Magic MP, Italy" is shown as a name and a place.
 const makers = [];
@@ -60,7 +66,7 @@ $('makers-box').hidden = !makers.length;
 $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.company)} says"><img src="/${q.logo}" alt=""></button>`).join('');
 $('about').innerHTML = [...MACHINES.map(m => m.name), 'Not sure yet'].map(name => `<label><input type="radio" name="machine" value="${esc(name)}" required><span>${esc(name)}</span></label>`).join('');
 
-$('team').insertAdjacentHTML('beforeend', TEAM.map(p => `<div class="card"><div class="zoom r28"><img src="/${p.img}" alt="${esc(p.name)}" loading="lazy"></div><div><div class="person">${esc(p.name)}</div><div class="muted">${esc(p.role)}</div></div></div>`).join(''));
+$('team').insertAdjacentHTML('beforeend', TEAM.map(p => `<div class="card on-photo"><div class="zoom r28"><img src="/${p.img}" alt="${esc(p.name)}" loading="lazy"></div><div class="plate" data-glass><div class="person">${esc(p.name)}</div><div class="muted">${esc(p.role)}</div></div></div>`).join(''));
 
 // A section with nothing in it is left out.
 $('news').hidden = !NEWS.length;
@@ -68,7 +74,7 @@ $('customers').hidden = !QUOTES.length;
 document.querySelector('.finder').hidden = !NEEDS.length;
 
 const lead = NEWS[0];
-if (lead) $('news-lead').innerHTML = `<a class="card lead" href="${newsPath(lead)}"><div class="zoom r28"><img src="/${lead.img}" alt="" loading="lazy"></div>${day(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
+if (lead) $('news-lead').innerHTML = `<a class="card lead on-photo" href="${newsPath(lead)}"><div class="zoom r28"><img src="/${lead.img}" alt="" loading="lazy"></div><span class="plate" data-glass>${day(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></span></a>`;
 $('news-side').innerHTML = NEWS.slice(1, 4).map(n => `<a class="card side" href="${newsPath(n)}"><div class="zoom"><img src="/${n.img}" alt="" loading="lazy"></div><span class="txt">${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></span></a>`).join('');
 
 const pick = (box, show) => $(box).addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
@@ -158,7 +164,7 @@ function follow(e, link) {
   show(read(url), { link });
 }
 
-/* ---------- Menu, enquiry panel, light on the glass ---------- */
+/* ---------- Menu and enquiry panel ---------- */
 
 function closeMenu() { menu.hidden = true; burger.setAttribute('aria-expanded', 'false'); }
 burger.addEventListener('click', () => { menu.hidden = !menu.hidden; burger.setAttribute('aria-expanded', String(!menu.hidden)); });
@@ -225,14 +231,7 @@ $('skip').addEventListener('click', e => {
   (home.hidden ? page : home).focus();
 });
 
-document.addEventListener('pointermove', e => {
-  const g = e.target.closest && e.target.closest('[data-glass]');
-  if (!g || still()) return;
-  const b = g.getBoundingClientRect();
-  g.style.setProperty('--mx', e.clientX - b.left + 'px');
-  g.style.setProperty('--my', e.clientY - b.top + 'px');
-});
-
 draw(current);
+startBending(document.querySelectorAll('.bar-in, .finder, .quote, .cta.clear'));
 if (current.section) place(current);
 if (current.section === 'enquire') enquire();

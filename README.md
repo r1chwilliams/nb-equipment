@@ -12,6 +12,7 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 | `public/js/content.js` | The starting content: machine ranges and machines, news, quotes, home page text, menu, footer and privacy policy |
 | `public/js/pages.js` | The machine, news and privacy policy pages, used by both the server and the browser |
 | `public/js/site.js` | The home page, navigation and transitions |
+| `public/js/glass.js` | The liquid glass: bending at the edges (Chrome and Edge on computers), light and sliding pills |
 | `public/css/site.css` | Colours, type and layout |
 | `public/images/` | Photos and logos |
 | `public/admin/` | The admin screens. `editor.js` is the formatted text editor, built on ProseMirror, which is kept in `prosemirror.js` |
