@@ -2,6 +2,8 @@
 
 export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
+/** A photo upside down below itself, like a reflection, for the glass on a card to pick up. */
+export const mirror = img => `<img class="mirror" src="/${img}" alt="" loading="lazy">`;
 export const day = n => n.date ? `<time class="d" datetime="${n.date}">${new Date(n.date + 'T12:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>` : '';
 
 /** Turns a name into the last part of a web address that nothing in `list` uses yet. */
@@ -22,13 +24,16 @@ const lines = text => text.split('\n').map(l => l.trim()).filter(Boolean);
 const paragraphs = text => text.split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p.trim())}</p>`).join('');
 const bullets = text => `<ul>${lines(text).map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
 
-const cards = (m, models, kind = '') => `<ul class="models${kind}">${models.map(d => `<li><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="/${d.img}" alt="" loading="lazy"></div>` : ''}<h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><span class="view">View details</span></a><button class="more" type="button" data-enquire="${esc(d.name)}" aria-label="Enquire about ${esc(d.name)}">Enquire ${arrow()}</button></li>`).join('')}</ul>`;
+const cards = (m, models, kind = '') => `<ul class="models${kind}">${models.map(d => `<li><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="/${d.img}" alt="" loading="lazy"></div>` : ''}<div class="under">${d.img ? mirror(d.img) : ''}<div class="plate" data-glass><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><span class="view">View details</span></div></div></a><button class="more" type="button" data-enquire="${esc(d.name)}" aria-label="Enquire about ${esc(d.name)}">Enquire ${arrow()}</button></li>`).join('')}</ul>`;
 
 const trail = steps => `<nav class="trail" aria-label="You are here"><ol>${steps.map(([label, path]) => `<li><a href="${path}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
 
+/** The page's photo, blurred to a glow behind the opening words. */
+const ambient = img => `<img class="ambient" src="/${img}" alt="">`;
+
 function rangePage(m, machines) {
   const next = machines[(machines.indexOf(m) + 1) % machines.length];
-  return `<section class="m-hero dark"><div class="wrap m-in"><div class="m-copy">
+  return `<section class="m-hero dark">${ambient(m.img)}<div class="wrap m-in"><div class="m-copy">
     ${trail([['All machines', '/#machines']])}<h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div>
     <div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
     <section class="m-about"><div class="wrap">${m.uses.trim() ? `<div><h2>Typical uses</h2>${bullets(m.uses)}</div>` : ''}
@@ -43,7 +48,7 @@ function machinePage(m, d) {
   const about = d.about.trim() ? `<div class="about"><h2>Overview</h2>${paragraphs(d.about)}</div>` : '';
   const features = d.features.trim() ? `<div><h2>Key features</h2>${bullets(d.features)}</div>` : '';
   const details = specs.length ? `<div><h2>Specifications</h2><dl>${specs.map(([name, value = '']) => `<div><dt>${esc(name.trim())}</dt><dd>${esc(value.trim())}</dd></div>`).join('')}</dl></div>` : '';
-  return `<section class="m-hero dark"><div class="wrap m-in"><div class="m-copy">
+  return `<section class="m-hero dark">${ambient(d.img || m.img)}<div class="wrap m-in"><div class="m-copy">
     ${trail([['All machines', '/#machines'], [m.name, machinePath(m)]])}<h1 tabindex="-1">${esc(d.name)}</h1><p>${esc(d.text)}</p><button class="cta" type="button" data-enquire="${esc(d.name)}">Send an enquiry</button><p class="made">Made by ${esc(m.maker)}</p></div>
     ${d.img ? `<div class="m-photo whole"><img src="/${d.img}" alt="${esc(d.name)}"></div>` : `<div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)}"></div>`}</div></section>
     ${about || features || details ? `<section class="m-about"><div class="wrap">${about}${features || details ? `<div class="points">${features}${details}</div>` : ''}</div></section>` : ''}
