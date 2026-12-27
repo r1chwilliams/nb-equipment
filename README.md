@@ -88,4 +88,4 @@ One address can send 5 enquiries in 15 minutes, and everyone together 100. A hid
 ## Still to do before moving the domain
 
 - **Privacy policy:** the footer and form link to the page on the current website, so that page needs a home on the new one.
-- **Font:** Manrope loads from Google Fonts.
+- **Fonts:** Manrope (headings) and Inter (everything else) load from Google Fonts.
