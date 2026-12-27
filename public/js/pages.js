@@ -32,8 +32,8 @@ function rangePage(m, machines) {
     <div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
     <section class="m-about"><div class="wrap">${m.uses.trim() ? `<div><h2>Typical uses</h2>${bullets(m.uses)}</div>` : ''}
     <div>${m.makerLogo ? `<img class="maker" src="/${m.makerLogo}" alt="">` : ''}<h2>Made by ${esc(m.maker)}</h2>${m.makerText ? `<p>${esc(m.makerText)}</p>` : ''}</div></div></section>
-    ${m.models.length ? `<section class="band white"><div class="wrap"><h2 class="h2">What we supply</h2><p class="lede">Supplied and supported in the UK by NB Equipment.</p>${cards(m, m.models)}</div></section>` : ''}
-    <section class="m-next"><div class="wrap"><a class="row" href="${machinePath(next)}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
+    ${m.models.length ? `<section class="band"><div class="wrap"><h2 class="h2">What we supply</h2><p class="lede">Supplied and supported in the UK by NB Equipment.</p>${cards(m, m.models)}</div></section>` : ''}
+    <section class="m-next white"><div class="wrap"><a class="row" href="${machinePath(next)}"><span class="rown">Next: ${esc(next.name)}</span>${arrow(22)}</a></div></section>`;
 }
 
 function machinePage(m, d) {
@@ -46,7 +46,7 @@ function machinePage(m, d) {
     ${trail([['All machines', '/#machines'], [m.name, machinePath(m)]])}<h1 tabindex="-1">${esc(d.name)}</h1><p>${esc(d.text)}</p><button class="cta" type="button" data-enquire="${esc(d.name)}">Send an enquiry</button><p class="made">Made by ${esc(m.maker)}</p></div>
     ${d.img ? `<div class="m-photo whole"><img src="/${d.img}" alt="${esc(d.name)}"></div>` : `<div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)}"></div>`}</div></section>
     ${about || features || details ? `<section class="m-about"><div class="wrap">${about}${features || details ? `<div class="points">${features}${details}</div>` : ''}</div></section>` : ''}
-    ${others.length ? `<section class="band white"><div class="wrap"><h2 class="h2">More in this range</h2><p class="lede"><a href="${machinePath(m)}">See all ${esc(m.name.charAt(0).toLowerCase() + m.name.slice(1))}</a></p>${cards(m, others, ' others')}</div></section>` : ''}`;
+    ${others.length ? `<section class="band"><div class="wrap"><h2 class="h2">More in this range</h2><p class="lede"><a href="${machinePath(m)}">See all ${esc(m.name.charAt(0).toLowerCase() + m.name.slice(1))}</a></p>${cards(m, others, ' others')}</div></section>` : ''}`;
 }
 
 const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${news.map(n =>
@@ -55,7 +55,7 @@ const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="
 const storyPage = n => `<div class="story"><article><a class="more" href="/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="/${n.img}" alt="${esc(n.title)}">
   <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Talk to us about a project</button></div></article></div>`;
 
-const missingPage = `<div class="newslist"><div class="wrap missing"><h1 tabindex="-1">We can’t find that page</h1><p>It may have moved, or the machine may no longer be listed.</p><a class="cta" href="/#machines">See all machines</a></div></div>`;
+const missingPage = `<div class="newslist"><div class="wrap missing"><h1 tabindex="-1">We can’t find that page</h1><p>It may have moved, or the machine may no longer be listed.</p><a class="cta second" href="/#machines">See all machines</a></div></div>`;
 
 /** The page at an address, or null if the address is not one of these pages. `trail` is the page's place in the website, for search engines. */
 export function pageAt(path, { machines, news }) {
