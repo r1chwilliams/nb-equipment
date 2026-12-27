@@ -3,7 +3,7 @@ import { newId } from '../js/pages.js';
 
 (() => {
   const app = document.getElementById('app'), toastBox = document.getElementById('toast');
-  let csrf = '', version = '', doc = null, saved = '', view = 'enquiries', item = null, model = null, status, publishButton;
+  let csrf = '', version = '', doc = null, me = null, saved = '', view = 'enquiries', item = null, model = null, status, publishButton;
 
   /* ---------- Small helpers ---------- */
 
@@ -137,6 +137,26 @@ import { newId } from '../js/pages.js';
     }), button('I have saved them', done, true)),
   ];
 
+  /** Connects a phone and shows the recovery codes: the last steps of set-up and of joining. */
+  async function connectPhone(what, values) {
+    const phone = await ask(what + '-start', values);
+    door('Connect your phone', ...phoneSteps(phone), form([codeField('Shown in the app after you scan.')], 'Finish set-up', async ({ code }) => {
+      const answer = await ask(what + '-finish', { ...values, code });
+      history.replaceState(null, '', location.pathname);
+      door('Save your recovery codes', ...recoverySteps(answer.recovery, () => enter(answer)));
+    }));
+  }
+
+  async function showInvite(invite) {
+    let email;
+    try { ({ email } = await ask('invite', { invite })); } catch (e) {
+      return door('This link cannot be used', h('p', {}, e.message), button('Go to sign in', () => { location.href = location.pathname; }, true));
+    }
+    door('Join the admin site', h('p', {}, 'Choose a password for ', h('strong', {}, email), '. You need an authenticator app on your phone for the next step.'),
+      form([h('input', { type: 'email', name: 'email', autocomplete: 'username', value: email, hidden: true }), newPasswordField('Choose a password', 'password')],
+        'Continue', ({ password }) => connectPhone('invite', { invite, password })));
+  }
+
   const showSetup = ready => door('Set up your admin site',
     ready ? h('p', {}, 'Type the set-up code you saved in Cloudflare as ', h('code', {}, 'SETUP_CODE'), '.')
       : h('p', {}, 'First, prove the website is yours. In Cloudflare, open the ', h('code', {}, 'nb-equipment'), ' Worker, then Settings, then Variables and Secrets. Add a secret named ', h('code', {}, 'SETUP_CODE'), ' with at least 12 characters of your choice, and deploy it. Then reload this page.'),
@@ -144,13 +164,7 @@ import { newId } from '../js/pages.js';
       input('Set-up code', { name: 'setup', autocomplete: 'off', spellcheck: false }),
       emailField(),
       newPasswordField('Choose a password', 'password'),
-    ], 'Continue', async values => {
-      const phone = await ask('setup-start', values);
-      door('Connect your phone', ...phoneSteps(phone), form([codeField('Shown in the app after you scan.')], 'Finish set-up', async ({ code }) => {
-        const answer = await ask('setup-finish', { ...values, code });
-        door('Save your recovery codes', ...recoverySteps(answer.recovery, () => enter(answer)));
-      }));
-    }));
+    ], 'Continue', values => connectPhone('setup', values)));
 
   /* ---------- Frame ---------- */
 
@@ -164,7 +178,7 @@ import { newId } from '../js/pages.js';
   }
 
   function enter(answer) {
-    ({ version } = answer);
+    ({ version, user: me } = answer);
     doc = answer.content;
     saved = JSON.stringify(doc);
     status = h('span', { className: 'status', role: 'status' });
@@ -536,8 +550,51 @@ import { newId } from '../js/pages.js';
     } catch (e) { toast(e.message, { bad: true }); }
   }
 
+  const current = () => [input('Your current password', { name: 'password', type: 'password', autocomplete: 'current-password' }), codeField('A fresh code from your phone, or a recovery code.')];
+
+  function usersView() {
+    const list = h('div', { className: 'list' }, h('div', { className: 'empty' }, 'Loading…'));
+    const panel = h('div', { className: 'panel' });
+    const shortDate = time => new Date(time).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const showLink = answer => {
+      const link = h('input', { readOnly: true, value: `${location.origin}${location.pathname}#invite=${answer.invite}`, onfocus: () => link.select() });
+      panel.replaceChildren(box(`Send this link to ${answer.email}`,
+        h('p', {}, `It lets them choose a password and connect their phone. It works once, until ${shortDate(answer.ends)}, and is not shown again. Anyone with the link can use it, so send it only to them.`),
+        h('label', { className: 'fld' }, 'Invitation link', link),
+        h('div', { className: 'row' }, button('Copy link', async () => {
+          try { await navigator.clipboard.writeText(link.value); toast('Link copied'); } catch { link.select(); toast('Copying is blocked here. Copy the selected link instead.', { bad: true }); }
+        }, true), button('Done', showAdd))));
+      draw(answer);
+      panel.querySelector('h2').scrollIntoView({ block: 'center' });
+    };
+
+    const showAdd = () => panel.replaceChildren(box('Add a user',
+      h('p', { className: 'hint' }, 'They get full access: they can edit and publish everything, read enquiries, and add or remove users.'),
+      form([input('Their email address', { name: 'email', type: 'email', autocomplete: 'off' }), ...current()], 'Create invitation link', async values => showLink(await askIn('user-add', values)))));
+
+    const showReset = user => {
+      panel.replaceChildren(box(`New link for ${user.email}`,
+        h('p', { className: 'hint' }, user.joined ? 'Use this if they are locked out. Their password and phone stop working straight away, and the link lets them set up new ones.' : 'Their earlier link stops working.'),
+        form(current(), 'Create new link', async values => showLink(await askIn('user-reset', { ...values, id: user.id }))), button('Cancel', showAdd)));
+      panel.querySelector('input').focus();
+    };
+
+    const about = u => {
+      if (u.id === me.id) return 'You';
+      if (!u.joined) return u.inviteEnds > Date.now() ? `Invited. The link works until ${shortDate(u.inviteEnds)}` : 'The invitation link has run out';
+      return `Last signed in ${shortDate(u.lastSignIn)}`;
+    };
+    const draw = ({ users }) => list.replaceChildren(...users.map(u => h('div', { className: 'item' },
+      h('div', { className: 'open' }, h('span', {}, h('strong', {}, u.email), h('span', { className: 'hint' }, about(u)))),
+      u.id === me.id ? '' : h('div', { className: 'tools' }, button('New link', () => showReset(u)),
+        icon('bin', `Remove ${u.email}`, () => toast(`Remove ${u.email}? They are signed out straight away.`, { bad: true, action: ['Remove', () => askIn('user-remove', { id: u.id }).then(answer => { draw(answer); showAdd(); toast(`${u.email} removed`); }).catch(e => toast(e.message, { bad: true }))] }))))));
+    askIn('users').then(draw).catch(e => list.replaceChildren(h('div', { className: 'empty' }, e.message)));
+    showAdd();
+    return [head('Users', 'Everyone who can sign in to this admin site.'), list, panel];
+  }
+
   function securityView() {
-    const current = () => [input('Current password', { name: 'password', type: 'password', autocomplete: 'current-password' }), codeField('A fresh code from your phone, or a recovery code.')];
     const phoneBox = box('Move to a new phone', h('p', { className: 'hint' }, 'This also replaces your recovery codes.'), form(current(), 'Continue', async values => {
       const phone = await askIn('phone-start', values);
       phoneBox.replaceChildren(h('h2', {}, 'Move to a new phone'), ...phoneSteps(phone), form([codeField('From the new phone.')], 'Use this phone', async v => {
@@ -545,15 +602,18 @@ import { newId } from '../js/pages.js';
         phoneBox.replaceChildren(h('h2', {}, 'Your new recovery codes'), ...recoverySteps(recovery, () => go('security')));
       }));
     }));
-    return [head('Security', 'Either change signs you out everywhere else.'),
+    return [head('Security', `You are signed in as ${me.email}. Either change signs you out everywhere else.`),
       box('Change your password', form([...current(), newPasswordField('New password', 'new')], 'Change password', async (values, f) => { await askIn('password', values); f.reset(); toast('Password changed'); })),
       phoneBox];
   }
 
   /* ---------- Start ---------- */
 
-  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Machines', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], security: ['Security', securityView] };
+  const VIEWS = { enquiries: ['Enquiries', enquiriesView], news: ['News', newsView], machines: ['Machines', machinesView], home: ['Home page', homeView], quotes: ['Customer quotes', quotesView], menu: ['Menu', menuView], footer: ['Footer', footerView], versions: ['Earlier versions', versionsView], users: ['Users', usersView], security: ['Security', securityView] };
 
-  ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]())
+  // A link opened in a tab that is already here changes only the end of the address.
+  addEventListener('hashchange', () => { if (location.hash.startsWith('#invite=')) location.reload(); });
+  const invite = location.hash.match(/^#invite=(\w+)$/);
+  (invite ? showInvite(invite[1]) : ask('state').then(a => ({ in: () => enter(a), login: showLogin, setup: () => showSetup(a.ready) })[a.state]()))
     .catch(e => door('The admin site cannot open', h('div', { className: 'error', role: 'alert' }, e.message)));
 })();
