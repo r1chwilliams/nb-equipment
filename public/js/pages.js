@@ -1,4 +1,4 @@
-// The machine and news pages. The server uses this to send complete pages, and js/site.js uses it to move between them.
+// The machine, news and privacy policy pages. The server uses this to send complete pages, and js/site.js uses it to move between them.
 
 export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
@@ -14,6 +14,7 @@ export function newId(name, list) {
 
 export const machinePath = (m, d) => `/machines/${m.id}${d ? '/' + d.id : ''}`;
 export const newsPath = n => `/news/${n.id}`;
+export const PRIVACY = '/privacy-policy';
 /** Content keeps links to our own pages as "#/machines/..." and to home page sections as "#machines". */
 export const address = link => (link.startsWith('#/') ? link.slice(1) : link.startsWith('#') ? '/' + link : link);
 
@@ -49,6 +50,9 @@ function machinePage(m, d) {
     ${others.length ? `<section class="band"><div class="wrap"><h2 class="h2">More in this range</h2><p class="lede"><a href="${machinePath(m)}">See all ${esc(m.name.charAt(0).toLowerCase() + m.name.slice(1))}</a></p>${cards(m, others, ' others')}</div></section>` : ''}`;
 }
 
+/** The policy's text is HTML that src/rich.js has checked. */
+const policyPage = p => `<div class="story"><article><h1 tabindex="-1">${esc(p.title)}</h1><div class="policy">${p.body.replace(/href="(#[^"]*)"/g, (_, link) => `href="${address(link)}"`)}</div></article></div>`;
+
 const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${news.map(n =>
   `<a class="card tile" href="${newsPath(n)}"><div class="zoom"><img src="/${n.img}" alt=""></div>${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
@@ -58,7 +62,8 @@ const storyPage = n => `<div class="story"><article><a class="more" href="/news"
 const missingPage = `<div class="newslist"><div class="wrap missing"><h1 tabindex="-1">We can’t find that page</h1><p>It may have moved, or the machine may no longer be listed.</p><a class="cta second" href="/#machines">See all machines</a></div></div>`;
 
 /** The page at an address, or null if the address is not one of these pages. `trail` is the page's place in the website, for search engines. */
-export function pageAt(path, { machines, news }) {
+export function pageAt(path, { machines, news, privacy }) {
+  if (path === PRIVACY) return { path, title: privacy.title, about: 'How NB Equipment collects, uses and looks after your personal information.', trail: [[privacy.title, path]], html: policyPage(privacy) };
   const [, kind, id, part] = path.match(/^\/(machines|news)(?:\/([\w-]+)(?:\/([\w-]+))?)?$/) || [];
   if (!kind) return null;
   if (kind === 'news') {
@@ -75,4 +80,4 @@ export function pageAt(path, { machines, news }) {
 }
 
 /** Every address on the website, for search engines. */
-export const allPaths = ({ machines, news }) => ['/', ...machines.flatMap(m => [machinePath(m), ...m.models.map(d => machinePath(m, d))]), '/news', ...news.map(newsPath)];
+export const allPaths = ({ machines, news }) => ['/', ...machines.flatMap(m => [machinePath(m), ...m.models.map(d => machinePath(m, d))]), '/news', ...news.map(newsPath), PRIVACY];

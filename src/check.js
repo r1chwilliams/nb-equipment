@@ -1,5 +1,6 @@
 // Checks everything sent for publishing. Only the fields listed here are kept, so nothing unexpected reaches the website.
 import { Refused } from './refused.js';
+import { richText } from './rich.js';
 
 const isObject = v => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -37,7 +38,7 @@ function checkDate(from, label) {
 
 function checkLink(from, label, pages) {
   const link = text(from, 'link', `${label}: the link`, 500);
-  if (['#top', '#machines', '#news', '#customers', '#people', '#/news'].includes(link)) return link;
+  if (['#top', '#machines', '#news', '#customers', '#people', '#enquire', '#/news', '#/privacy-policy'].includes(link)) return link;
   if (link.startsWith('#/')) {
     if (pages.has(link)) return link;
     throw new Refused(`${label}: it links to a page that no longer exists.`);
@@ -163,7 +164,13 @@ export function checkContent(input, photoExists) {
     links: links(footerFrom, 'links', 'Footer', 10),
   };
 
-  return { home, menu: links(from, 'menu', 'Menu', 7), footer, needs, machines, news, quotes, team };
+  const privacyFrom = isObject(from.privacy) ? from.privacy : {};
+  const privacy = {
+    title: text(privacyFrom, 'title', 'Privacy policy: the title', 80),
+    body: richText(privacyFrom.body, 'Privacy policy: the text', 100_000, link => checkLink({ link }, `Privacy policy link "${link.slice(0, 60)}"`, pages)),
+  };
+
+  return { home, menu: links(from, 'menu', 'Menu', 7), footer, needs, machines, news, quotes, team, privacy };
 }
 
 /** The photo's type, from its first bytes. The name and type the browser gave are ignored. */
