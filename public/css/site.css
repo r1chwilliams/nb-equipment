@@ -54,7 +54,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .bar-in{--tint:.7;--blur:5px;max-width:1240px;width:calc(100% - 24px);margin:0 auto;border-radius:28px;padding:7px 8px 7px 22px}
 .bar .cta{white-space:nowrap}
 .bar-row{display:flex;align-items:center;gap:12px}
-.brand{display:flex;flex:none;align-items:center;gap:12px;margin-right:auto;padding:4px 0;color:var(--dark);font:700 21px/1 var(--head);letter-spacing:-.02em;white-space:nowrap;text-decoration:none}.brand:hover{color:var(--dark)}.brand img{height:40px;width:auto;display:block}
+.brand{display:flex;flex:none;align-items:center;gap:12px;margin-right:auto;padding:4px 0;color:var(--dark);font:400 21px/1 var(--head);letter-spacing:-.02em;white-space:nowrap;text-decoration:none}.brand:hover{color:var(--dark)}.brand b{font-weight:800}.brand img{height:40px;width:auto;display:block}
 .links{position:relative;display:flex;gap:2px}.links .navl{position:relative;z-index:1}.links .pill{background:rgba(255,255,255,.72)}
 .burger{border:0;background:none;padding:0 10px}
 .menu{display:flex;flex-direction:column;padding:8px 0 10px;font-size:20px}.menu .navl{padding:0}
