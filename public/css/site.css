@@ -228,8 +228,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .foot a,.foot a:hover{color:#fff}.foot-tel{font-size:21px;font-weight:600}
 .foot-base{padding:clamp(40px,5vw,64px) 24px;background:var(--dark);color:var(--line);font-size:16px}
 .foot-cols{display:flex;flex-wrap:wrap;gap:40px 64px}.foot-cols nav{flex:1 1 130px}.foot-brand{flex:1.5 1 340px}.foot-cols nav:nth-child(2){flex:2 1 360px}.foot-base p{margin:0}
-.foot-name{display:flex;align-items:center;gap:18px;margin-bottom:20px}.foot-name img{flex:none;display:block;height:52px;width:auto}.foot-base .foot-co{font:700 21px/1.25 Manrope,sans-serif;letter-spacing:-.02em;color:#fff}
-.foot-brand .foot-line{display:flex;align-items:center;min-height:30px;padding:0}.foot-brand a.foot-line{display:inline-flex;min-height:36px;margin-top:13px}.foot-base svg{flex:none;width:20px;height:20px;margin-right:10px}
+.foot-name{display:flex;align-items:center;gap:16px;margin-bottom:20px}.foot-name img{flex:none;display:block;height:42px;width:auto}.foot-base .foot-co{font:700 21px/1.25 Manrope,sans-serif;letter-spacing:-.02em;color:#fff}
+.foot-brand .foot-line{display:flex;align-items:center;min-height:30px;padding:0}.foot-brand .apart{margin-top:16px}.foot-brand a.foot-line{display:inline-flex;min-height:36px;margin-top:13px}.foot-base svg{flex:none;width:20px;height:20px;margin-right:10px}
 .foot-base ul{list-style:none;margin:0;padding:0}.foot-social{display:flex;flex-wrap:wrap;gap:14px;padding-top:20px!important}.foot-base .foot-social a{justify-content:center;width:46px;height:46px;padding:0;border:1px solid rgba(213,216,219,.6);border-radius:12px;color:#fff;transition:background .2s,border-color .2s}.foot-base .foot-social a:hover{background:rgba(255,255,255,.14);border-color:#fff}.foot-social svg{width:24px;height:24px;margin:0}
 .foot-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 32px;margin-top:clamp(32px,4vw,52px);padding-top:24px;border-top:1px solid rgba(213,216,219,.35);font-size:15px}.foot-end ul{display:flex;flex-wrap:wrap;gap:0 28px}.foot-base [hidden]{display:none}
 .foot-base h3{margin:0 0 8px;font-size:16px;font-weight:700;color:#fff}
@@ -275,8 +275,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .brand{gap:10px;font-size:18px}.brand img{height:34px}.bar-in{padding-left:16px}.bar.more-menu .call span{display:none}.bar.more-menu .call{padding:0 11px}
 /* The enquiry panel comes up from the bottom */
 .enq{padding:8px}.enq[open]{align-items:flex-end}.nb .sheet{max-height:94dvh;display:flex}.sheet-in{height:auto;width:100%;padding:12px 22px 22px}.grab{display:block;width:44px;height:5px;margin:0 auto 10px;border-radius:9px;background:rgba(23,33,43,.28)}.sheet-head{touch-action:none}@keyframes sheet{from{transform:translateY(100%)}}}
-@media(max-width:400px){.foot-name{gap:14px}.foot-name img{height:40px}.foot-base .foot-co{font-size:18px}}
-@media(max-width:350px){.foot-name{gap:12px}.foot-name img{height:32px}.foot-base .foot-co{font-size:17px}.brand{gap:8px;font-size:16px}.brand img{height:30px}.tab{font-size:10px}.nb .tab.cta{flex-basis:62px}}
+@media(max-width:400px){.foot-name{gap:14px}.foot-name img{height:36px}.foot-base .foot-co{font-size:18px}}
+@media(max-width:350px){.foot-name{gap:12px}.foot-name img{height:30px}.foot-base .foot-co{font-size:17px}.brand{gap:8px;font-size:16px}.brand img{height:30px}.tab{font-size:10px}.nb .tab.cta{flex-basis:62px}}
 /* Other machines in a range slide sideways on a phone */
 @media(max-width:600px){.others{display:flex;gap:14px;margin:0 -24px -36px;padding:6px 24px 44px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:24px}.others li{flex:0 0 78%;scroll-snap-align:start}}
 /* Solid panels for browsers without glass, and for people who ask for less transparency */

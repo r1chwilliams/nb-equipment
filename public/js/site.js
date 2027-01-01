@@ -63,15 +63,17 @@ const items = links => links.map(l => `<li><a href="${esc(address(l.link))}">${e
 $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#' + machinePath(m) })));
 $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
 
-// The company details. Beside the logo: the name, then the address with a pin. Under it: the company number with a building.
+// The company details. Beside the logo: the name. Under it: the address with a pin, then the company number with a building.
 // Each is a line in the admin site. Details kept on one line, "Name, address. Company number 123", are split up the same way.
 const details = (FOOTER.company.includes('\n') ? FOOTER.company : FOOTER.company.replace(/,\s+/, '\n').replace(/\.?\s+(?=company (?:number|no)\b)/i, '\n'))
   .split('\n').map(l => l.trim().replace(/\.$/, '')).filter(Boolean);
 const isNumber = line => /^(?:company|registered|registration|reg)\b.*\d/i.test(line);
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const [company = 'NB Equipment', ...rest] = details;
-$('foot-name').innerHTML = `<p class="foot-co">${esc(company)}</p>` + rest.filter(l => !isNumber(l)).map((line, i) => `<p class="foot-line">${icon(i ? 'none' : 'place')}<span>${esc(line)}</span></p>`).join('');
-$('foot-company').innerHTML = rest.filter(isNumber).map(line => `<p class="foot-line">${icon('company')}<span>${esc(line)}</span></p>`).join('');
+$('foot-name').innerHTML = `<p class="foot-co">${esc(company)}</p>`;
+const addressLines = rest.filter(l => !isNumber(l)), numberLines = rest.filter(isNumber);
+$('foot-company').innerHTML = addressLines.map((line, i) => `<p class="foot-line">${icon(i ? 'none' : 'place')}<span>${esc(line)}</span></p>`).join('')
+  + numberLines.map((line, i) => `<p class="foot-line${i || !addressLines.length ? '' : ' apart'}">${icon('company')}<span>${esc(line)}</span></p>`).join('');
 $('foot-rights').textContent = `© ${new Date().getFullYear()} ${company}. All rights reserved.`;
 
 // The icon goes by where the link leads, so it stays right if the links are renamed or moved in the admin site. Other links have none.
