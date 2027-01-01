@@ -14,7 +14,7 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 | `public/js/site.js` | The home page, navigation and transitions |
 | `public/js/glass.js` | The liquid glass: bending at the edges (Chrome and Edge on computers), light and sliding pills |
 | `public/css/site.css` | Colours, type and layout |
-| `public/images/` | Photos and logos |
+| `public/images/` | Photos and logos. The website shows the WebP copies of our own photos. After adding or changing a JPEG here, run `python3 scripts/photos.py` to make them |
 | `public/admin/` | The admin screens. `editor.js` is the formatted text editor, built on ProseMirror, which is kept in `prosemirror.js` |
 | `src/` | The server part: sign-in, checks, published content, uploaded photos, enquiries, and sending machine, news and privacy policy pages complete |
 | `wrangler.jsonc` | Cloudflare settings |

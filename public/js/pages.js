@@ -1,9 +1,12 @@
 // The machine, news and privacy policy pages. The server uses this to send complete pages, and js/site.js uses it to move between them.
 
 export const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** A news story's category and date. */
+export const label = n => (n.topic || n.date ? `<span class="label">${n.topic ? `<b>${esc(n.topic)}</b>` : ''}${day(n)}</span>` : '');
 export const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="#arrow"/></svg>`;
-/** A photo upside down below itself, like a reflection, for the glass on a card to pick up. */
-export const mirror = img => `<img class="mirror" src="/${img}" alt="" loading="lazy">`;
+/** The address of a photo to show. Our own JPEGs have smaller WebP copies, made by scripts/photos.py. Photos added in the admin site are used as they are. */
+export const photo = img => '/' + img.replace(/^(images\/.*)\.jpg$/, '$1.webp');
+export const smallPhoto = img => '/' + img.replace(/^(images\/.*)\.jpg$/, '$1-s.webp');
 export const day = n => n.date ? `<time class="d" datetime="${n.date}">${new Date(n.date + 'T12:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>` : '';
 
 /** Turns a name into the last part of a web address that nothing in `list` uses yet. */
@@ -24,18 +27,18 @@ const lines = text => text.split('\n').map(l => l.trim()).filter(Boolean);
 const paragraphs = text => text.split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p.trim())}</p>`).join('');
 const bullets = text => `<ul>${lines(text).map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
 
-const cards = (m, models, kind = '') => `<ul class="models${kind}">${models.map(d => `<li><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="/${d.img}" alt="" loading="lazy"></div>` : ''}<div class="under">${d.img ? mirror(d.img) : ''}<div class="plate" data-glass><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><span class="view">View details</span></div></div></a><button class="more" type="button" data-enquire="${esc(d.name)}" aria-label="Enquire about ${esc(d.name)}">Enquire ${arrow()}</button></li>`).join('')}</ul>`;
+const cards = (m, models, kind = '') => `<ul class="models${kind}">${models.map(d => `<li><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="${smallPhoto(d.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div>` : ''}<div class="body"><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p></div></a><button class="ask" type="button" data-enquire="${esc(d.name)}" aria-label="Send an enquiry about ${esc(d.name)}">Send an enquiry</button></li>`).join('')}</ul>`;
 
 const trail = steps => `<nav class="trail" aria-label="You are here"><ol>${steps.map(([label, path]) => `<li><a href="${path}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
 
 /** The page's photo, blurred to a glow behind the opening words. */
-const ambient = img => `<img class="ambient" src="/${img}" alt="">`;
+const ambient = img => `<img class="ambient" src="${smallPhoto(img)}" alt="">`;
 
 function rangePage(m, machines) {
   const next = machines[(machines.indexOf(m) + 1) % machines.length];
   return `<section class="m-hero dark">${ambient(m.img)}<div class="wrap m-in"><div class="m-copy">
-    ${trail([['All machines', '/#machines']])}<h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Enquire about this range</button></div>
-    <div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
+    ${trail([['All machines', '/#machines']])}<h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Send an enquiry</button></div>
+    <div class="m-photo"><img src="${photo(m.img)}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
     <section class="m-about"><div class="wrap">${m.uses.trim() ? `<div><h2>Typical uses</h2>${bullets(m.uses)}</div>` : ''}
     <div>${m.makerLogo ? `<img class="maker" src="/${m.makerLogo}" alt="">` : ''}<h2>Made by ${esc(m.maker)}</h2>${m.makerText ? `<p>${esc(m.makerText)}</p>` : ''}</div></div></section>
     ${m.models.length ? `<section class="band"><div class="wrap"><h2 class="h2">What we supply</h2><p class="lede">Supplied and supported in the UK by NB Equipment.</p>${cards(m, m.models)}</div></section>` : ''}
@@ -50,7 +53,7 @@ function machinePage(m, d) {
   const details = specs.length ? `<div><h2>Specifications</h2><dl>${specs.map(([name, value = '']) => `<div><dt>${esc(name.trim())}</dt><dd>${esc(value.trim())}</dd></div>`).join('')}</dl></div>` : '';
   return `<section class="m-hero dark">${ambient(d.img || m.img)}<div class="wrap m-in"><div class="m-copy">
     ${trail([['All machines', '/#machines'], [m.name, machinePath(m)]])}<h1 tabindex="-1">${esc(d.name)}</h1><p>${esc(d.text)}</p><button class="cta" type="button" data-enquire="${esc(d.name)}">Send an enquiry</button><p class="made">Made by ${esc(m.maker)}</p></div>
-    ${d.img ? `<div class="m-photo whole"><img src="/${d.img}" alt="${esc(d.name)}"></div>` : `<div class="m-photo"><img src="/${m.img}" alt="${esc(m.name)}"></div>`}</div></section>
+    ${d.img ? `<div class="m-photo whole"><img src="${photo(d.img)}" alt="${esc(d.name)}"></div>` : `<div class="m-photo"><img src="${photo(m.img)}" alt="${esc(m.name)}"></div>`}</div></section>
     ${about || features || details ? `<section class="m-about"><div class="wrap">${about}${features || details ? `<div class="points">${features}${details}</div>` : ''}</div></section>` : ''}
     ${others.length ? `<section class="band"><div class="wrap"><h2 class="h2">More in this range</h2><p class="lede"><a href="${machinePath(m)}">See all ${esc(m.name.charAt(0).toLowerCase() + m.name.slice(1))}</a></p>${cards(m, others, ' others')}</div></section>` : ''}`;
 }
@@ -59,10 +62,10 @@ function machinePage(m, d) {
 const policyPage = p => `<div class="story"><article><h1 tabindex="-1">${esc(p.title)}</h1><div class="policy">${p.body.replace(/href="(#[^"]*)"/g, (_, link) => `href="${address(link)}"`)}</div></article></div>`;
 
 const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${news.map(n =>
-  `<a class="card tile" href="${newsPath(n)}"><div class="zoom"><img src="/${n.img}" alt=""></div>${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
+  `<a class="card tile" href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt=""></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
-const storyPage = n => `<div class="story"><article><a class="more" href="/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${day(n)}<img class="story-img" src="/${n.img}" alt="${esc(n.title)}">
-  <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Talk to us about a project</button></div></article></div>`;
+const storyPage = n => `<div class="story"><article><a class="more" href="/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${label(n)}<img class="story-img" src="${photo(n.img)}" alt="${esc(n.title)}">
+  <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Send an enquiry</button></div></article></div>`;
 
 const missingPage = `<div class="newslist"><div class="wrap missing"><h1 tabindex="-1">We can’t find that page</h1><p>It may have moved, or the machine may no longer be listed.</p><a class="cta second" href="/#machines">See all machines</a></div></div>`;
 

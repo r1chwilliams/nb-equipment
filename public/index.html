@@ -10,11 +10,11 @@
 <meta property="og:title" content="NB Equipment | Packaging and printing machinery suppliers, UK">
 <meta property="og:description" content="Packaging and printing machines for UK manufacturers. Family run in Bristol since 2001.">
 <link rel="canonical" href="/">
-<meta name="theme-color" content="#19324d">
+<meta name="theme-color" content="#17212b">
 <link rel="icon" type="image/png" href="/images/logo-red.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=Manrope:wght@600..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&amp;family=Manrope:wght@700&amp;display=swap">
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NB Equipment","legalName":"NB Equipment Limited","description":"Supplier of packaging and printing machinery to UK manufacturers.","foundingDate":"2001","telephone":"+44 117 382 8922","address":{"@type":"PostalAddress","addressLocality":"Bristol","addressCountry":"GB"},"areaServed":"GB"}</script>
 </head>
@@ -32,7 +32,7 @@
       <a class="brand" href="/#top" aria-label="NB Equipment home"><img src="/images/logo-red.png" alt="NB Equipment" width="81" height="40"></a>
       <nav class="links" id="links" aria-label="Main"></nav>
       <a class="navl phone navphone" data-phone href="tel:+441173828922">0117 382 8922</a>
-      <button class="cta" type="button" data-enquire>Enquire</button>
+      <button class="cta" type="button" data-enquire>Send an enquiry</button>
       <button class="burger navl" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
     <nav class="menu swap" id="menu" aria-label="Menu" hidden></nav>
@@ -42,50 +42,61 @@
 <!-- Home page. Its text and lists are filled in by js/site.js from the published content. -->
 <main id="home" tabindex="-1">
   <section class="hero dark">
-    <img class="heroimg" src="/images/hero-mandrels.jpg" alt="Two black carbon fibre printing mandrels">
+    <img class="heroimg" src="/images/hero-machine.webp" alt="A blow moulding machine by Magic MP" fetchpriority="high">
     <div class="hero-shade"></div>
-    <div class="hero-in">
-      <div class="hero-copy">
-        <h1 data-text="home.heroTitle">Specialist machinery and equipment for the packaging and printing industries.</h1>
-        <p data-text="home.heroText">We help UK companies make, print and pack, with machines from established European manufacturers and a family team that stays involved after installation.</p>
-        <div class="hero-act"><button class="cta" type="button" data-enquire>Send an enquiry</button><a class="cta clear" href="/#machines">See all machines</a></div>
-      </div>
-      <div class="gap"><img class="herom" src="/images/inometa-mandrels.jpg" alt=""></div>
-      <div class="glass smoke finder" data-glass>
-        <h2 data-text="home.finderTitle"></h2>
-        <div class="chips" id="needs"></div>
-        <div id="matched" aria-live="polite"></div>
-      </div>
+    <div class="wrap hero-copy">
+      <h1 id="hero-title" data-text="home.heroTitle">Packaging machinery. Printing technology. People you can rely on.</h1>
+      <p data-text="home.heroText">Machines from specialist European manufacturers, from a family team in Bristol that stays involved after installation.</p>
+      <div class="hero-act"><button class="cta big" type="button" data-enquire>Send an enquiry</button><a class="more" href="/#machines">See all machines <svg width="18" height="18" aria-hidden="true"><use href="#arrow"/></svg></a></div>
     </div>
   </section>
 
-  <section class="trust" aria-label="About NB Equipment">
+  <section class="white start" aria-label="What we do">
     <div class="wrap">
-      <ul class="facts" id="facts"></ul>
-      <div class="makers" id="makers-box">
-        <h2 data-text="home.makersTitle"></h2>
-        <ul id="makers"></ul>
+      <div class="glass finder" data-glass>
+        <div class="finder-ask">
+          <h2 data-text="home.finderTitle"></h2>
+          <div class="chips" id="needs"></div>
+        </div>
+        <div id="matched" aria-live="polite"></div>
       </div>
+      <ul class="facts" id="facts"></ul>
+    </div>
+  </section>
+
+  <section class="white makers" id="makers-box">
+    <div class="wrap makers-in">
+      <div>
+        <h2 class="h2" data-text="home.makersTitle"></h2>
+        <p class="lede" data-text="home.makersText"></p>
+      </div>
+      <ul id="makers"></ul>
     </div>
   </section>
 
   <section id="machines" class="band">
     <div class="wrap">
-      <h2 class="h2" data-text="home.machinesTitle"></h2>
-      <p class="lede" data-text="home.machinesText"></p>
+      <div class="split">
+        <h2 class="h2" data-text="home.machinesTitle"></h2>
+        <p class="lede" data-text="home.machinesText"></p>
+      </div>
       <div class="ranges" id="ranges"></div>
     </div>
   </section>
 
   <section id="customers" class="band dark customers">
-    <img class="fill" src="/images/macchi-extruders.jpg" alt="" loading="lazy">
-    <div class="customers-shade"></div>
+    <img class="fill" src="/images/macchi-extruders.webp" alt="" loading="lazy">
     <div class="wrap customers-in">
-      <div class="glass smoke quote" data-glass>
-        <h2 data-text="home.customersTitle"></h2>
-        <div id="quote" aria-live="polite"></div>
+      <h2 data-text="home.customersTitle"></h2>
+      <div id="quote" aria-live="polite"></div>
+      <div class="quote-pick">
+        <p id="pick-hint">Choose a customer to read what they say</p>
+        <div class="quote-turn">
+          <button class="go" type="button" id="quote-back" aria-label="Previous customer"><svg width="20" height="20" aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="go" type="button" id="quote-next" aria-label="Next customer"><svg width="20" height="20" aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
       </div>
-      <div class="logos" id="logos"></div>
+      <div class="logos" id="logos" role="group" aria-labelledby="pick-hint"></div>
     </div>
   </section>
 
@@ -102,13 +113,14 @@
     </div>
   </section>
 
-  <section id="people" class="band">
-    <div class="wrap people" id="team">
+  <section id="people" class="people">
+    <div class="wrap people-in">
       <div class="people-copy">
-        <h2 class="h2" data-text="home.teamTitle"></h2>
+        <h2 data-text="home.teamTitle"></h2>
         <p data-text="home.teamText"></p>
-        <button class="cta" type="button" data-enquire>Send an enquiry</button>
+        <div class="people-act"><button class="cta big" type="button" data-enquire>Send an enquiry</button><a class="tel" data-phone href="tel:+441173828922">0117 382 8922</a></div>
       </div>
+      <div class="portraits" id="portraits"></div>
     </div>
   </section>
 </main>
@@ -117,7 +129,7 @@
 <main id="page" tabindex="-1" hidden></main>
 
 <footer>
-  <div class="dark foot">
+  <div class="dark foot" id="foot-ask">
     <div class="wrap foot-top">
       <h2 data-text="footer.title"></h2>
       <div class="foot-act"><button class="cta" type="button" data-enquire>Send an enquiry</button><a class="foot-tel" data-phone href="tel:+441173828922">0117 382 8922</a></div>
@@ -146,24 +158,29 @@
     </div>
     <!-- Sent to /enquiry and kept by src/site.js. See "Enquiries" in README.md. -->
     <form id="enquiry-form">
-      <fieldset class="fld pick"><legend>What are you interested in?</legend><div id="about"></div></fieldset>
       <p class="asking" id="asking" hidden></p>
-      <label class="fld">Type of enquiry<select name="type"><option>New equipment</option><option>Replacing equipment we have</option><option>Support with equipment we have</option><option>Technical advice</option><option>Something else</option></select></label>
       <input type="hidden" name="model" id="model">
       <label class="fld">What do you need to make or package?<textarea name="need" rows="3" maxlength="3000" required></textarea></label>
       <div class="fields">
         <label class="fld">Your name<input name="name" autocomplete="name" maxlength="100" required></label>
-        <label class="fld">Company (optional)<input name="company" autocomplete="organization" maxlength="120"></label>
         <label class="fld">Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
-        <label class="fld">Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
       </div>
+      <label class="fld">Interested in<select name="machine" id="about"></select></label>
+      <details class="extras">
+        <summary>Add more details (optional)</summary>
+        <div class="fields">
+          <label class="fld">Company<input name="company" autocomplete="organization" maxlength="120"></label>
+          <label class="fld">Phone<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        </div>
+        <label class="fld">Type of enquiry<select name="type"><option value="Not given">Choose one</option><option>New equipment</option><option>Replacing equipment we have</option><option>Support with equipment we have</option><option>Technical advice</option><option>Something else</option></select></label>
+      </details>
       <div class="extra" aria-hidden="true"><label>Leave this empty<input name="extra" tabindex="-1" autocomplete="off"></label></div>
       <div class="problem" id="problem" role="alert" hidden></div>
       <button class="cta send" type="submit">Send enquiry</button>
       <p class="small">Your enquiry goes straight to the NB Equipment team. We only use your details to deal with it. <a href="/privacy-policy" target="_blank" rel="noopener">Read our privacy policy</a>.</p>
     </form>
     <div class="sent swap" id="sent" tabindex="-1" hidden>
-      <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#19324d"/><path d="M18 31l8 8 16-18" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg width="60" height="60" viewBox="0 0 60 60" fill="none" aria-hidden="true"><circle cx="30" cy="30" r="30" fill="#173b59"/><path d="M18 31l8 8 16-18" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h3 class="sent-h">Thank you. We have your enquiry.</h3>
       <p id="sent-text"></p>
       <p>If it is urgent, call <a data-phone href="tel:+441173828922">0117 382 8922</a>.</p>

@@ -1,7 +1,7 @@
 window.CONTENT = {
   "home": {
-    "heroTitle": "Specialist machinery and equipment for the packaging and printing industries.",
-    "heroText": "We help UK companies make, print and pack, with machines from established European manufacturers and a family team that stays involved after installation.",
+    "heroTitle": "Packaging machinery. Printing technology. People you can rely on.",
+    "heroText": "Machines from specialist European manufacturers, from a family team in Bristol that stays involved after installation.",
     "finderTitle": "What do you need to do?",
     "facts": [
       {
@@ -18,6 +18,7 @@ window.CONTENT = {
       }
     ],
     "makersTitle": "Manufacturers we supply",
+    "makersText": "We represent specialist manufacturers in Italy and Germany, and support their machines once they are running in the UK.",
     "machinesTitle": "Find your machine",
     "machinesText": "Eight ranges covering how packaging is made, printed and packed. Choose one to see every machine in it.",
     "newsTitle": "Latest news",
@@ -82,6 +83,10 @@ window.CONTENT = {
     {
       "label": "Print packaging",
       "machine": "flexo-sleeves"
+    },
+    {
+      "label": "Mount printing sleeves",
+      "machine": "adapters-mandrels"
     },
     {
       "label": "Clean print parts",
@@ -567,7 +572,8 @@ window.CONTENT = {
     {
       "id": "magic-mp-uk-order",
       "title": "Magic MP partnership yields another UK order",
-      "date": "",
+      "topic": "Orders",
+      "date": "2026-06-28",
       "img": "images/magic-mp-order.jpg",
       "short": "A second order this year for extrusion blow moulding machinery.",
       "body": [
@@ -579,7 +585,8 @@ window.CONTENT = {
     {
       "id": "in-pack-bag-machines",
       "title": "Two new bag making machines ordered with In.Pack",
-      "date": "",
+      "topic": "Orders",
+      "date": "2026-06-28",
       "img": "images/in-pack-line.jpg",
       "short": "A UK customer has ordered two machines, and a third is under discussion.",
       "body": [
@@ -591,7 +598,8 @@ window.CONTENT = {
     {
       "id": "inometa-inoid-app",
       "title": "Inometa launches the INOid app",
-      "date": "",
+      "topic": "Product news",
+      "date": "2026-01-28",
       "img": "images/inometa-mandrels.jpg",
       "short": "Scan a QR code or RFID tag to see a component’s documents.",
       "body": [
@@ -603,7 +611,8 @@ window.CONTENT = {
     {
       "id": "magic-mea-t40",
       "title": "All-electric accumulator head machine from Magic",
-      "date": "",
+      "topic": "Product news",
+      "date": "2024-07-15",
       "img": "images/magic-mea-t40.jpg",
       "short": "The MEA-T40 has a 6 litre head and 400 kN of clamping force.",
       "body": [
@@ -614,7 +623,8 @@ window.CONTENT = {
     {
       "id": "alert-packaging-second-system",
       "title": "A second sleeve storage system for Alert Packaging",
-      "date": "",
+      "topic": "Installations",
+      "date": "2024-10-29",
       "img": "images/alert-packaging.jpg",
       "short": "“A repeat customer says it all,” says director Justin Burke.",
       "body": [
@@ -625,7 +635,8 @@ window.CONTENT = {
     {
       "id": "north-america-sleeve-storage",
       "title": "Sleeve storage installed in North America",
-      "date": "",
+      "topic": "Installations",
+      "date": "2024-07-16",
       "img": "images/north-america-storage.jpg",
       "short": "The client’s plate mounters find sleeves much easier to store and retrieve.",
       "body": [
@@ -637,7 +648,8 @@ window.CONTENT = {
     {
       "id": "tungate-sleeve-storage",
       "title": "Bespoke sleeve storage for Tungate",
-      "date": "",
+      "topic": "Installations",
+      "date": "2024-06-26",
       "img": "images/sleeve-storage.jpg",
       "short": "Storage for more than 200 sleeves in the tightest of spaces.",
       "body": [
@@ -648,7 +660,8 @@ window.CONTENT = {
     {
       "id": "macchi-uk-presence",
       "title": "Macchi keeps its strong UK presence",
-      "date": "",
+      "topic": "Partnerships",
+      "date": "2024-05-08",
       "img": "images/macchi-film-die.jpg",
       "short": "A new collaboration with NB Equipment for the UK market.",
       "body": [
