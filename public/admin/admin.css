@@ -1,7 +1,6 @@
 /* Admin site. Same colours, type and glass as the website. */
 /* Brand colours and type, as in ../css/site.css */
-/* The website's colours. Before January 2027: --main:#cc0033;--accent:#781c38;--blue:#19324d;--dark:#202832;--grey:#eef1f4;--line:#d5dbe1 */
-:root{--main:#741e32;--accent:#571425;--blue:#173b59;--dark:#17212b;--grey:#f3f5f7;--line:#d9e2e9;--soft:#4c5763}
+:root{--main:#cc0033;--accent:#a3002a;--blue:#173b59;--dark:#17212b;--grey:#f3f5f7;--line:#d9e2e9;--soft:#4c5763}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;font:400 16px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;color:var(--dark);background:var(--grey);-webkit-font-smoothing:antialiased}

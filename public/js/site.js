@@ -63,7 +63,7 @@ $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-i
 const slideNeed = slider($('needs'));
 $('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
 $('facts').hidden = !HOME.facts.length;
-$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="tag">${esc(m.maker)}</span><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
+$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
 
 // One entry for each manufacturer, apart from NB Equipment itself, and one for each logo. Without a logo, "Magic MP, Italy" is shown as a name and a place.
 const makers = [];
