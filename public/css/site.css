@@ -224,8 +224,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 /* Other machines in a range slide sideways on a phone */
 @media(max-width:600px){.others{display:flex;gap:14px;margin:0 -24px;padding:0 24px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:24px}.others li{flex:0 0 78%;scroll-snap-align:start}}
 /* Solid panels for browsers without glass, and for people who ask for less transparency */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.logo{background:#fff}.cta,.chips .pill{--see:1!important}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.cta,.chips .pill{--see:1!important;box-shadow:none}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.logo{background:#fff}.nb .cta{background:var(--main)}.nb .cta.second,.nb .chips .pill{background:var(--blue)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.nb .cta{background:var(--main);box-shadow:none}.nb .cta.second,.nb .chips .pill{background:var(--blue);box-shadow:none}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
 @media(prefers-reduced-motion:reduce){.nb *,.nb{animation:none!important;transition:none!important}}
 
 /* Section links glide on the home page */
