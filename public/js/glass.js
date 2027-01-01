@@ -76,9 +76,9 @@ export function startBending(elements) {
   const time = now => {
     if (last && now - last < 400) gaps.push(now - last);
     last = now;
-    if (gaps.length < 40) return;
+    if (gaps.length < 20) return;
     removeEventListener('scroll', start);
-    if (gaps.sort((a, b) => a - b)[20] < 24) return;
+    if (gaps.sort((a, b) => a - b)[10] < 24) return;
     sizes.disconnect();
     for (const timer of waiting.values()) clearTimeout(timer);
     for (const el of [...elements].slice(1)) el.style.removeProperty('--lens');
