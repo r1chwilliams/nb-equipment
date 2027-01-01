@@ -1,5 +1,5 @@
 /* Shared pieces: glass panels, buttons, rows, cards, fields */
-/* Brand colours, named by what they do. Crimson is for main buttons and links, never large areas. Burgundy is for small accents and the panel behind Neil and Chris, blue for second buttons and large dark areas, charcoal for the darkest ones. Most of the page is white and pale grey. */
+/* Brand colours, named by what they do. Crimson is the logo's, for main buttons, links and the panel behind Neil and Chris. Burgundy is for small accents, blue for second buttons and large dark areas, charcoal for the darkest ones. Most of the page is white and pale grey. */
 :root{--main:#cc0033;--main-hover:#a3002a;--accent:#741e32;--blue:#173b59;--dark:#17212b;--grey:#f3f5f7;--line:#d9e2e9;--soft:#4c5763;--head:Manrope,'Helvetica Neue',Arial,sans-serif;--body:Inter,'Helvetica Neue',Arial,sans-serif;--spring:cubic-bezier(.2,.9,.3,1.4);--ease:cubic-bezier(.2,.8,.2,1)}
 body{margin:0;background:var(--grey)}
 a{color:var(--main)}a:hover{color:var(--main-hover)}
@@ -13,12 +13,13 @@ a{color:var(--main)}a:hover{color:var(--main-hover)}
 .glass::before,.plate::before,.m-photo::before,.cta::before,.go::before,.chips .pill::before{content:"";position:absolute;z-index:2;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;background:linear-gradient(calc(var(--angle,145deg)),rgba(255,255,255,.95),rgba(255,255,255,.2) 32%,rgba(255,255,255,.12) 64%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .pill{position:absolute;z-index:0;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;transition:transform .5s var(--spring),width .4s var(--spring),height .3s,opacity .25s}.pill.on{opacity:1}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:999px;color:#fff;font-weight:600;text-decoration:none}
-/* Buttons are tinted glass: one even colour that lets a little of the page through (--see is how solid it is). The tone is deeper on light sections and brighter on dark ones, so that what shows through brings it back to the brand crimson, #cc0033, a soft inner edge and a fine rim. js/glass.js adds .press and the light under a finger. */
-.cta,.chips .pill{--tone:196,0,43;background:rgba(var(--tone),var(--see,.85));-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);box-shadow:inset 0 0 8px rgba(255,255,255,.2)}
-.cta{position:relative;isolation:isolate;transition:transform .55s var(--spring),background-color .25s}.dark .cta{--tone:250,0,56;--see:.77}.cta.second,.chips .pill{--tone:12,48,78}
+/* Main buttons are the logo's exact crimson, so they are solid: anything showing through would change the colour. Blue ones let a little of the page through (--see is how solid they are). Both have a soft inner edge and a fine rim. js/glass.js adds .press and the light under a finger. */
+.cta,.chips .pill{background:var(--main);box-shadow:inset 0 0 8px rgba(255,255,255,.2)}
+.cta.second,.chips .pill{--tone:12,48,78;background:rgba(var(--tone),var(--see,.85));-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%)}
+.cta{position:relative;isolation:isolate;transition:transform .55s var(--spring),background-color .25s}
 .cta::before,.go::before,.chips .pill::before{padding:1.25px;background:linear-gradient(calc(var(--angle,145deg)),rgba(255,255,255,.85),rgba(255,255,255,.28) 35%,rgba(255,255,255,.2) 62%,rgba(255,255,255,.7))}
 .cta::after,.chip::after,.quote-turn .go::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(90px circle at var(--px,50%) var(--py,50%),rgba(255,255,255,var(--flash,.38)),transparent);transition:opacity .7s}.chip::after{--flash:.9}.press::after{opacity:1;transition-duration:.12s}
-.cta:hover{--see:.95;color:#fff}.dark .cta:hover{--see:.84}.cta.second:hover,.card:hover .cta.second{--tone:23,33,43}@media(hover:hover){.cta:hover{transform:scale(1.03)}}.cta.big{min-height:56px;padding:0 30px;font-size:18px}.cta:disabled{opacity:.7;cursor:default}.cta.press{transform:scale(1.05,1.09);transition-duration:.18s}
+.cta:hover{background-color:var(--main-hover);color:#fff}.cta.second:hover{--see:.95}.cta.second:hover,.card:hover .cta.second{--tone:23,33,43;background-color:rgba(var(--tone),var(--see,.85))}@media(hover:hover){.cta:hover{transform:scale(1.03)}}.cta.big{min-height:56px;padding:0 30px;font-size:18px}.cta:disabled{opacity:.7;cursor:default}.cta.press{transform:scale(1.05,1.09);transition-duration:.18s}
 .cta svg,.more svg{transition:transform .3s var(--spring)}.cta:hover svg,.more:hover svg{transform:translateX(5px)}
 .more{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-align:left}
 .navl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--dark);text-decoration:none;font-weight:600;transition:background .2s}.navl:hover{color:var(--dark)}.close:hover,.burger:hover{background:rgba(255,255,255,.9)}
@@ -107,7 +108,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .news-side{display:flex;flex-direction:column;gap:36px}
 .zoom{width:100%}.zoom img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .lead .zoom,.side .zoom,.tile .zoom{border-radius:12px}.lead .zoom img{aspect-ratio:16/10}.tile .zoom img{aspect-ratio:4/3}.side .zoom img{aspect-ratio:16/9}
-.label{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;line-height:1.4;font-weight:600;color:var(--soft)}.label b{font-weight:600;color:var(--accent)}
+.label{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;line-height:1.4;font-weight:600;color:var(--soft)}.label b{font-weight:600;color:var(--main)}
 .lead,.side{gap:10px}.lead .label,.side .label{margin-top:10px}
 .lead .t{max-width:640px;font-size:clamp(27px,2.9vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.028em;text-wrap:balance}.lead .s{color:var(--soft);max-width:540px;font-size:18px}
 .side .t{font-size:22px;line-height:1.18;font-weight:700;letter-spacing:-.018em}.side .s{font-size:16px;line-height:1.45;color:var(--soft)}
@@ -133,7 +134,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 
 /* Neil and Chris close the home page */
 .people{position:relative;overflow:hidden;padding:clamp(76px,8.4vw,128px) 24px;background:var(--grey);scroll-margin-top:40px}
-.people::before{content:"";position:absolute;right:0;top:0;bottom:0;width:39%;background:var(--accent)}
+.people::before{content:"";position:absolute;right:0;top:0;bottom:0;width:39%;background:var(--main)}
 .people-in{position:relative;display:grid;grid-template-columns:5fr 7fr;gap:44px clamp(36px,6vw,96px);align-items:center}
 .people-copy h2{margin:0;font-size:clamp(36px,4.3vw,60px);line-height:1.04;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
 .people-copy p{margin:22px 0 32px;font-size:18px;color:var(--soft)}
@@ -224,8 +225,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 /* Other machines in a range slide sideways on a phone */
 @media(max-width:600px){.others{display:flex;gap:14px;margin:0 -24px;padding:0 24px 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:24px}.others li{flex:0 0 78%;scroll-snap-align:start}}
 /* Solid panels for browsers without glass, and for people who ask for less transparency */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.logo{background:#fff}.nb .cta{background:var(--main)}.nb .cta.second,.nb .chips .pill{background:var(--blue)}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.nb .cta{background:var(--main);box-shadow:none}.nb .cta.second,.nb .chips .pill{background:var(--blue);box-shadow:none}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.logo{background:#fff}.nb .cta.second,.nb .chips .pill{background:var(--blue)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.cta{box-shadow:none}.nb .cta.second,.nb .chips .pill{background:var(--blue);box-shadow:none}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
 @media(prefers-reduced-motion:reduce){.nb *,.nb{animation:none!important;transition:none!important}}
 
 /* Section links glide on the home page */
