@@ -94,7 +94,7 @@ import { isLink, richEditor } from './editor.js';
     }, kids, error, send);
   }
 
-  const pane = (title, ...kids) => h('main', { className: 'pane' }, h('img', { className: 'logo', src: '../images/logo-red.png', alt: 'NB Equipment' }), h('h1', { tabIndex: -1 }, title), ...kids);
+  const pane = (title, ...kids) => h('main', { className: 'pane' }, h('img', { className: 'logo', src: '../images/logo.png', alt: 'NB Equipment' }), h('h1', { tabIndex: -1 }, title), ...kids);
 
   function door(...args) {
     const p = pane(...args);
@@ -189,7 +189,7 @@ import { isLink, richEditor } from './editor.js';
     publishButton = button('Publish', publish, true);
     app.replaceChildren(
       h('header', { className: 'top' },
-        h('img', { src: '../images/logo-red.png', alt: 'NB Equipment admin' }), status,
+        h('img', { src: '../images/logo.png', alt: 'NB Equipment admin' }), status,
         h('a', { className: 'btn view-site', href: '../', target: '_blank' }, 'View website'),
         h('button', { type: 'button', className: 'btn out', onclick: signOut }, 'Sign out'), publishButton),
       h('div', { className: 'frame' }, h('nav', { className: 'side', 'aria-label': 'Admin' }), h('main', { id: 'view' })));
