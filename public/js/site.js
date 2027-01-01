@@ -24,7 +24,7 @@ const sentences = HOME.heroTitle.split(/(?<=[.!?])\s+/);
 if (sentences.length > 1) $('hero-title').innerHTML = sentences.map((t, i) => `<span${i === sentences.length - 1 ? ' class="mark"' : ''}>${esc(t)}</span>`).join(' ');
 
 const tel = 'tel:' + FOOTER.phone.replace(/[^\d+]/g, '').replace(/^0/, '+44');
-for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; a.textContent = FOOTER.phone; }
+for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; (a.querySelector('span') || a).textContent = FOOTER.phone; }
 
 const menuLinks = MENU.map(l => `<a class="navl" href="${esc(address(l.link))}">${esc(l.label)}</a>`).join('');
 $('links').innerHTML = menuLinks;
@@ -62,6 +62,17 @@ for (const id of ['machines', 'customers', 'news', 'people']) watch.observe($(id
 const items = links => links.map(l => `<li><a href="${esc(address(l.link))}">${esc(l.label)}</a></li>`).join('');
 $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#' + machinePath(m) })));
 $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
+
+// The company details: the name, then the address with a pin, then the company number with a building. Each is a line in the admin site.
+// Details kept on one line, "Name, address. Company number 123", are split up the same way.
+const details = FOOTER.company.includes('\n') ? FOOTER.company : FOOTER.company.replace(/,\s+/, '\n').replace(/\.?\s+(?=company (?:number|no)\b)/i, '\n');
+let pinned = false;
+$('foot-company').innerHTML = details.split('\n').map(l => l.trim().replace(/\.$/, '')).filter(Boolean).map((line, i) => {
+  const number = /^(?:company|registered|registration|reg)\b.*\d/i.test(line);
+  const icon = !i ? '' : number ? 'company' : pinned ? 'none' : 'place';
+  if (icon === 'place') pinned = true;
+  return `<p class="foot-line${number ? ' apart' : ''}">${icon ? `<svg aria-hidden="true"><use href="#i-${icon}"/></svg>` : ''}<span>${esc(line)}</span></p>`;
+}).join('');
 
 // The icon goes by where the link leads, so it stays right if the links are renamed or moved in the admin site. Other links have none.
 const linkIcon = link => {

@@ -47,7 +47,7 @@ window.CONTENT = {
   "footer": {
     "title": "Tell us what you need to package.",
     "phone": "0117 382 8922",
-    "company": "NB Equipment Limited, Bristol, UK. Company number 04278725",
+    "company": "NB Equipment Limited\nBristol, UK\nCompany number 04278725",
     "links": [
       {
         "label": "YouTube",
