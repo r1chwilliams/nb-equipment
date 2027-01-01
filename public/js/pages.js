@@ -7,7 +7,8 @@ export const arrow = (size = 18) => `<svg width="${size}" height="${size}" aria-
 /** The address of a photo to show. Our own JPEGs have smaller WebP copies, made by scripts/photos.py. Photos added in the admin site are used as they are. */
 export const photo = img => '/' + img.replace(/^(images\/.*)\.jpg$/, '$1.webp');
 export const smallPhoto = img => '/' + img.replace(/^(images\/.*)\.jpg$/, '$1-s.webp');
-export const day = n => n.date ? `<time class="d" datetime="${n.date}">${new Date(n.date + 'T12:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>` : '';
+/** The month and year of a story. The full date is kept for the order of the news. */
+export const day = n => n.date ? `<time class="d" datetime="${n.date.slice(0, 7)}">${new Date(n.date + 'T12:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>` : '';
 
 /** Turns a name into the last part of a web address that nothing in `list` uses yet. */
 export function newId(name, list) {

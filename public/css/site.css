@@ -1,6 +1,6 @@
 /* Shared pieces: glass panels, buttons, rows, cards, fields */
-/* Brand colours, named by what they do. Crimson is the logo's, for main buttons, links and the panel behind Neil and Chris. Burgundy is for small accents, blue for second buttons and large dark areas, charcoal for the darkest ones. --circles is the blue of the circles in images/logo.png, for the company name beside it. The page is pale grey with soft washes of the blue and crimson, which show through the glass. --gloss is the shade and light inside buttons, --edge the thickness of a glass panel, seen just inside its rim, and --float the soft blue shadow under it. */
-:root{--main:#cc0033;--main-hover:#a3002a;--accent:#741e32;--blue:#173b59;--dark:#17212b;--circles:#304f68;--grey:#f3f5f7;--line:#d9e2e9;--soft:#3d4955;--head:Manrope,'Helvetica Neue',Arial,sans-serif;--body:Inter,'Helvetica Neue',Arial,sans-serif;--gloss:radial-gradient(44% 46% at 86% 110%,rgba(255,255,255,.5),transparent),radial-gradient(32% 40% at 13% 108%,rgba(255,255,255,.26),transparent),radial-gradient(30% 34% at 15% 3%,rgba(255,255,255,.3),transparent),linear-gradient(rgba(0,0,0,.12),transparent 46%);--float:0 22px 40px -28px rgba(23,59,89,.45);--edge:inset 0 0 0 4px rgba(255,255,255,.3),inset 0 -5px 7px -4px #fff,inset 0 5px 10px -5px rgba(23,59,89,.4),inset 0 0 22px rgba(255,255,255,.5);--spring:cubic-bezier(.2,.9,.3,1.4);--ease:cubic-bezier(.2,.8,.2,1)}
+/* Brand colours, named by what they do. Crimson is the logo's, for main buttons, links and the panel behind Neil and Chris. Burgundy is for small accents, blue for second buttons and large dark areas, charcoal for the darkest ones. --circles is the blue of the circles in images/logo.png, for the company name beside it. The page is pale grey with soft washes of the blue and crimson, which show through the glass. --edge the thickness of a glass panel, seen just inside its rim, and --float the soft blue shadow under it. */
+:root{--main:#cc0033;--main-hover:#a3002a;--accent:#741e32;--blue:#173b59;--dark:#17212b;--circles:#304f68;--grey:#f3f5f7;--line:#d9e2e9;--soft:#3d4955;--head:Manrope,'Helvetica Neue',Arial,sans-serif;--body:Inter,'Helvetica Neue',Arial,sans-serif;--float:0 22px 40px -28px rgba(23,59,89,.45);--edge:inset 0 0 0 4px rgba(255,255,255,.3),inset 0 -5px 7px -4px #fff,inset 0 5px 10px -5px rgba(23,59,89,.4),inset 0 0 22px rgba(255,255,255,.5);--spring:cubic-bezier(.2,.9,.3,1.4);--ease:cubic-bezier(.2,.8,.2,1)}
 body{margin:0;background:var(--grey)}
 a{color:var(--main)}a:hover{color:var(--main-hover)}
 .nb *{box-sizing:border-box;min-width:0}
@@ -13,20 +13,20 @@ a{color:var(--main)}a:hover{color:var(--main-hover)}
 .glass::before,.plate::before,.m-photo::before,.pane::before,.zoom::after,.customers figure::before,.cta::before,.go::before,.pill::before{content:"";position:absolute;z-index:2;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;background:linear-gradient(calc(var(--angle,145deg)),rgba(255,255,255,.95),rgba(255,255,255,.2) 32%,rgba(255,255,255,.12) 64%,rgba(255,255,255,.75));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 .pill{position:absolute;z-index:0;left:0;top:0;border-radius:999px;opacity:0;pointer-events:none;transition:transform .5s var(--spring),width .4s var(--spring),height .3s,opacity .25s}.pill.on{opacity:1}
 .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:999px;color:#fff;font-weight:600;text-decoration:none}
-/* Buttons are frosted glass in the logo's crimson or the blue of its circles. --see is how solid they are: crimson lets very little through, so that it stays the same colour on any background. The depth goes into the button, like a shallow dish of glass: shade inside the top edge, light gathered inside the bottom edge, and nothing cast outside it. The pale ring just inside the rim is the thickness of the glass. .clear is for dark backgrounds. js/glass.js adds .press and the light under a finger. */
-.cta,.chips .pill,.tabs .pill{--tone:204,0,51;--deep:70,0,20;background:var(--gloss),rgba(var(--tone),var(--see,.89));-webkit-backdrop-filter:blur(7px) saturate(190%);backdrop-filter:blur(7px) saturate(190%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.13),inset 0 -4px 5px -3px rgba(255,255,255,.75),inset 0 6px 9px -2px rgba(var(--deep),.62),inset 0 0 14px rgba(var(--deep),.3)}
+/* Buttons are frosted glass in the logo's crimson or the blue of its circles. --see is how solid they are: crimson lets very little through, so that it stays the same colour on any background. They are flat panes with no raised or dished shading and no shadow. What makes them glass is a hairline rim, bright at the top left and bottom right, the page behind showing through, and a soft glow of the same colour (--shine) towards the right, as if light comes from behind. .clear is for dark backgrounds. js/glass.js adds .press and the light under a finger. */
+.cta,.chips .pill,.tabs .pill{--tone:204,0,51;--shine:255,72,104;background:radial-gradient(58% 150% at 94% 62%,rgba(var(--shine),.34),transparent),linear-gradient(100deg,rgba(23,0,10,.16),transparent 52%),rgba(var(--tone),var(--see,.88));box-shadow:inset 0 0 7px rgba(255,255,255,.1);-webkit-backdrop-filter:blur(6px) saturate(180%);backdrop-filter:blur(6px) saturate(180%)}
 /* Over dark backgrounds more shows through, and the tone is lifted so that it still reads as the same crimson */
-.dark .cta:not(.second,.clear){--tone:228,0,57;--see:.8}
-.cta.second,.chips .pill,.tabs .pill{--tone:12,48,78;--see:.78;--deep:4,16,28}
-.cta.clear{--tone:255,255,255;--see:.12;--deep:0,0,0}
-.cta{position:relative;isolation:isolate;transition:transform .45s var(--spring),box-shadow .3s}
-.cta::before,.go::before,.chips .pill::before,.tabs .pill::before{padding:1.25px;background:linear-gradient(calc(var(--angle,170deg)),rgba(255,255,255,.22),rgba(255,255,255,.16) 40%,rgba(255,255,255,.4) 70%,rgba(255,255,255,.95))}
+.dark .cta:not(.second,.clear){--tone:226,0,57;--see:.8}
+.cta.second,.chips .pill,.tabs .pill{--tone:12,48,78;--see:.8;--shine:112,172,216}
+.cta.clear{--tone:255,255,255;--see:.1;--shine:255,255,255}
+.cta{position:relative;isolation:isolate;transition:transform .45s var(--spring),background-color .25s}
+.cta::before,.go::before,.chips .pill::before,.tabs .pill::before{padding:1px;background:linear-gradient(calc(var(--angle,135deg)),rgba(255,255,255,.95),rgba(255,255,255,.26) 24%,rgba(255,255,255,.14) 64%,rgba(255,255,255,.85))}
 .cta::after,.chip::after,.quote-turn .go::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(90px circle at var(--px,50%) var(--py,50%),rgba(255,255,255,var(--flash,.38)),transparent);transition:opacity .7s}.chip::after{--flash:.9}.press::after{opacity:1;transition-duration:.12s}
-.cta:hover,.dark .cta:not(.second,.clear):hover{--tone:163,0,42;color:#fff}.cta.second:hover,.card:hover .cta.second{--tone:23,33,43;--see:.92}.cta.clear:hover{--tone:255,255,255;--see:.24}.cta.big{min-height:56px;padding:0 30px;font-size:18px}.cta:disabled{opacity:.7;cursor:default}.cta.press{transform:scale(.97);box-shadow:inset 0 0 0 3px rgba(255,255,255,.1),inset 0 -4px 6px -3px rgba(255,255,255,.8),inset 0 9px 14px -2px rgba(var(--deep),.8),inset 0 0 20px rgba(var(--deep),.45);transition-duration:.15s}
+.cta:hover,.dark .cta:not(.second,.clear):hover{--tone:163,0,42;color:#fff}.cta.second:hover,.card:hover .cta.second{--tone:23,33,43;--see:.92}.cta.clear:hover{--tone:255,255,255;--see:.24}.cta.big{min-height:56px;padding:0 30px;font-size:18px}.cta:disabled{opacity:.7;cursor:default}.cta.press{transform:scale(.97);transition-duration:.15s}
 .cta svg,.more svg{transition:transform .3s var(--spring)}.cta:hover svg:not(.send-i,.tab svg),.more:hover svg{transform:translateX(5px)}.send-i{flex:none}.cta:hover .send-i{transform:translate(2px,-2px)}
 .more{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-align:left}
 .navl{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--dark);text-decoration:none;font-weight:600;transition:background .2s}.navl:hover{color:var(--dark)}.close:hover,.burger:hover{background:rgba(255,255,255,.9)}
-.chip{position:relative;z-index:1;min-height:60px;padding:0 24px;font-size:19px;text-align:left;font-weight:600;border-radius:999px;border:0;background:linear-gradient(rgba(23,59,89,.07),rgba(255,255,255,.3) 45%,rgba(255,255,255,.75)),rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(23,59,89,.16),inset 0 3px 6px -1px rgba(23,59,89,.3),inset 0 -2px 4px #fff;transition:background .25s,color .25s,transform .35s var(--spring)}.chip:hover{background:#fff}.chip.press{transform:scale(.97);transition-duration:.18s}.nb .chip[aria-pressed=true]{background:none;box-shadow:none;color:#fff}
+.chip{position:relative;z-index:1;min-height:60px;padding:0 24px;font-size:19px;text-align:left;font-weight:600;border-radius:999px;border:0;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(23,59,89,.2);transition:background .25s,color .25s,transform .35s var(--spring)}.chip:hover{background:#fff}.chip.press{transform:scale(.97);transition-duration:.18s}.nb .chip[aria-pressed=true]{background:none;box-shadow:none;color:#fff}
 .row{display:flex;align-items:center;gap:18px;padding:17px 0}
 .rown{flex:1;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.02em;transition:transform .45s cubic-bezier(.2,.8,.2,1),color .25s}.row:hover .rown{transform:translateX(14px);color:var(--main)}
 .zoom{overflow:hidden}.zoom img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}.card:hover .zoom img{transform:scale(1.045)}
@@ -75,17 +75,17 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .bar-row{display:flex;align-items:center;gap:12px}
 .brand{display:flex;flex:none;align-items:center;gap:12px;margin-right:auto;padding:4px 0;color:var(--circles);font:600 21px/1 var(--head);letter-spacing:-.02em;white-space:nowrap;text-decoration:none}.brand:hover{color:var(--circles)}.brand b{font-weight:800}.brand img{height:40px;width:auto;display:block}
 .links{position:relative;display:flex;gap:2px}.links .navl{position:relative;z-index:1}.links .pill{background:rgba(255,255,255,.72)}
-.call{display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;border-radius:999px;color:var(--dark);background:linear-gradient(rgba(23,59,89,.07),rgba(255,255,255,.3) 45%,rgba(255,255,255,.75)),rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(23,59,89,.16),inset 0 3px 6px -1px rgba(23,59,89,.3),inset 0 -2px 4px #fff;font-weight:600;font-size:16px;text-decoration:none}.call:hover{color:var(--dark)}
+.call{display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;border-radius:999px;color:var(--dark);background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(23,59,89,.2);font-weight:600;font-size:16px;text-decoration:none}.call:hover{color:var(--dark)}
 /* Phones and tablets: the menu is a bar along the bottom, as in an app. js/site.js fills it. */
 .tabs{display:none}
 .tab{position:relative;z-index:1;display:flex;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;border:0;border-radius:22px;color:var(--dark);font-size:11px;line-height:1.2;font-weight:600;text-decoration:none;transition:color .25s}.tab:hover{color:var(--dark)}.tab svg{width:23px;height:23px;transition:transform .4s var(--spring)}.tab:active svg{transform:scale(.88)}.tab.on{color:#fff}
 .nb .tab.cta{flex:0 0 72px;min-height:58px;padding:0;border-radius:23px;color:#fff;font-size:12px}
-.tabs .pill{border-radius:22px;--see:.9}/* The words are near the bottom here, so the light is only at the top */.tabs .cta,.tabs .pill{--gloss:radial-gradient(60% 30% at 22% 2%,rgba(255,255,255,.34),transparent),linear-gradient(rgba(0,0,0,.1),transparent 46%)}
+.tabs .pill{border-radius:22px;--see:.9}
 .burger{border:0;background:none;padding:0 10px}
 .menu{display:flex;flex-direction:column;padding:8px 0 10px;font-size:20px}.menu .navl{padding:0}
 
 /* Home: opening */
-.hero{position:relative;overflow:hidden;color:#fff;background:var(--dark);border-radius:0 0 44px 44px;padding:clamp(128px,10.5vw,176px) 24px clamp(176px,13.5vw,216px)}
+.hero{position:relative;overflow:hidden;color:#fff;background:var(--dark);padding:clamp(128px,10.5vw,176px) 24px clamp(176px,13.5vw,216px)}
 .heroimg{position:absolute;right:0;top:0;width:86%;height:100%;object-fit:cover;object-position:50% 42%}
 .hero-shade{position:absolute;inset:0;background:radial-gradient(46% 60% at 100% 100%,rgba(48,79,104,.6),transparent),radial-gradient(38% 50% at 0 100%,rgba(204,0,51,.2),transparent),linear-gradient(rgba(23,33,43,.5),rgba(23,33,43,0) 22%,rgba(23,33,43,0) 62%,rgba(23,33,43,.7)),linear-gradient(90deg,var(--dark) 14%,rgba(23,33,43,.9) 34%,rgba(23,33,43,.6) 54%,rgba(23,45,67,.04) 80%)}
 .hero-copy{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
@@ -123,7 +123,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .range{gap:0}.range .zoom,.model .zoom{position:relative}.range .zoom img{aspect-ratio:1}
 /* Photos from different makers, brought closer together */
 .range .zoom img,.model .zoom img{filter:saturate(.82) contrast(1.04);transition:transform .9s var(--ease),filter .5s}.card:hover .zoom img{filter:none}
-.go{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--dark);background:linear-gradient(rgba(200,212,222,.8),rgba(255,255,255,.8));box-shadow:inset 0 3px 6px -1px rgba(23,59,89,.35),inset 0 -2px 4px rgba(255,255,255,.9);-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:blur(8px) saturate(170%);transition:background .25s,color .25s,transform .4s var(--spring)}.zoom .go{position:absolute;z-index:1;right:10px;top:10px}.card:hover .go{background:var(--main);color:#fff}
+.go{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:var(--dark);background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:blur(8px) saturate(170%);transition:background .25s,color .25s,transform .4s var(--spring)}.zoom .go{position:absolute;z-index:1;right:10px;top:10px}.card:hover .go{background:var(--main);color:#fff}
 .body{flex:1;display:flex;flex-direction:column;gap:6px;padding:20px 14px 18px}
 .range .t{font-size:22px;line-height:1.18;font-weight:700;letter-spacing:-.02em}.range .s{font-size:16px;line-height:1.45;color:var(--soft)}
 
@@ -171,7 +171,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .person{font-size:22px;line-height:1.25;font-weight:700}
 
 /* Machine page */
-.m-hero{position:relative;overflow:hidden;padding:128px 24px clamp(48px,5vw,72px);border-radius:0 0 44px 44px;background:radial-gradient(60% 80% at 92% 0,rgba(72,112,144,.55),transparent),radial-gradient(44% 60% at 0 100%,rgba(204,0,51,.26),transparent),var(--blue);color:#fff}
+.m-hero{position:relative;overflow:hidden;padding:128px 24px clamp(48px,5vw,72px);background:radial-gradient(60% 80% at 92% 0,rgba(72,112,144,.55),transparent),radial-gradient(44% 60% at 0 100%,rgba(204,0,51,.26),transparent),var(--blue);color:#fff}
 .ambient{position:absolute;inset:-20%;width:140%;height:140%;object-fit:cover;filter:blur(70px) saturate(.6);opacity:.16}
 .m-in{position:relative;display:grid;grid-template-columns:5fr 6fr;gap:36px 64px;align-items:center}
 .m-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
@@ -206,7 +206,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .story-body{max-width:680px;display:flex;flex-direction:column;align-items:flex-start;gap:18px;font-size:19px;line-height:1.6}.story-body p{margin:0}
 
 /* Footer */
-.foot{border-radius:44px 44px 0 0;background:radial-gradient(60% 90% at 90% 0,rgba(72,112,144,.55),transparent),radial-gradient(40% 70% at 0 100%,rgba(204,0,51,.26),transparent),var(--blue);color:#fff;padding:clamp(56px,7vw,96px) 24px}
+.foot{background:radial-gradient(60% 90% at 90% 0,rgba(72,112,144,.55),transparent),radial-gradient(40% 70% at 0 100%,rgba(204,0,51,.26),transparent),var(--blue);color:#fff;padding:clamp(56px,7vw,96px) 24px}
 .foot-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px}
 .foot h2{margin:0;max-width:760px;font-size:clamp(34px,4.2vw,56px);line-height:1.04;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
 .foot-act{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
@@ -218,9 +218,6 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .foot-base a{display:inline-flex;align-items:center;min-height:36px;padding:4px 0;line-height:1.35;color:#d5d8db;text-decoration:none}.foot-base a:hover{color:#fff;text-decoration:underline}
 .two{columns:2;column-gap:32px}.two li{break-inside:avoid}
 
-/* The home page ends at the dark part of the footer */
-.foot[hidden]+.foot-base{border-radius:44px 44px 0 0}
-
 /* Enquiry panel */
 .enq{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:12px;border:0;background:none;color:inherit}
 .enq[open]{display:flex;justify-content:flex-end;align-items:stretch}
@@ -228,7 +225,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .nb .sheet{--tint:.84;--blur:24px;width:100%;max-width:500px;overflow:hidden;border-radius:34px}.sheet-in{height:100%;overflow-y:auto;scrollbar-width:none;padding:26px}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .sheet-head h2{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
-.close{border:0;background:linear-gradient(rgba(23,59,89,.07),rgba(255,255,255,.3) 45%,rgba(255,255,255,.75)),rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(23,59,89,.16),inset 0 3px 6px -1px rgba(23,59,89,.3),inset 0 -2px 4px #fff;padding:0 11px}
+.close{border:0;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(23,59,89,.2);padding:0 11px}
 .enq form{display:flex;flex-direction:column;gap:14px}.enq p{margin:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px}
 .send{min-height:54px}
@@ -257,7 +254,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .news-side{grid-template-columns:1fr}.nb .side{display:grid;grid-template-columns:112px 1fr;column-gap:4px;align-content:center;align-items:center}.side .zoom{grid-row:1/3}.side .zoom img{aspect-ratio:1}.side .s{display:none}.side .t{font-size:18px;align-self:start}.nb .side .t{margin-bottom:8px}.side .label{align-self:end}
 .customers blockquote{text-indent:0;padding-left:0}.customers{margin:0 10px;border-radius:36px;padding-left:22px;padding-right:22px}.logos{--out:22px}.logo{flex:0 0 112px;height:68px;padding:12px}.portraits{grid-template-columns:1fr 1fr;gap:12px}.on-photo .plate{left:6px;right:6px;bottom:6px;padding:10px 12px}.person{font-size:18px}.portraits .muted{font-size:14px}
 
-.hero,.m-hero{border-radius:0 0 36px 36px}.brand{gap:10px;font-size:18px}.brand img{height:34px}.bar-in{padding-left:16px}.bar.more-menu .call span{display:none}.bar.more-menu .call{padding:0 11px}
+.brand{gap:10px;font-size:18px}.brand img{height:34px}.bar-in{padding-left:16px}.bar.more-menu .call span{display:none}.bar.more-menu .call{padding:0 11px}
 /* The enquiry panel comes up from the bottom */
 .enq{padding:8px}.enq[open]{align-items:flex-end}.nb .sheet{max-height:94dvh;display:flex}.sheet-in{height:auto;width:100%;padding:12px 22px 22px}.grab{display:block;width:44px;height:5px;margin:0 auto 10px;border-radius:9px;background:rgba(23,33,43,.28)}.sheet-head{touch-action:none}@keyframes sheet{from{transform:translateY(100%)}}}
 @media(max-width:350px){.brand{gap:8px;font-size:16px}.brand img{height:30px}.tab{font-size:10px}.nb .tab.cta{flex-basis:62px}}
