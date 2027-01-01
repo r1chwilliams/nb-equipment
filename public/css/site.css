@@ -108,7 +108,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .news-side{display:flex;flex-direction:column;gap:36px}
 .zoom{width:100%}.zoom img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .lead .zoom,.side .zoom,.tile .zoom{border-radius:12px}.lead .zoom img{aspect-ratio:16/10}.tile .zoom img{aspect-ratio:4/3}.side .zoom img{aspect-ratio:16/9}
-.label{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;line-height:1.4;font-weight:600;color:var(--soft)}.label b{font-weight:600;color:var(--accent)}
+.label{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px;line-height:1.4;font-weight:600;color:var(--soft)}.label b{font-weight:600;color:var(--main)}
 .lead,.side{gap:10px}.lead .label,.side .label{margin-top:10px}
 .lead .t{max-width:640px;font-size:clamp(27px,2.9vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.028em;text-wrap:balance}.lead .s{color:var(--soft);max-width:540px;font-size:18px}
 .side .t{font-size:22px;line-height:1.18;font-weight:700;letter-spacing:-.018em}.side .s{font-size:16px;line-height:1.45;color:var(--soft)}
