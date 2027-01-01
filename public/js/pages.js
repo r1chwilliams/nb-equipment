@@ -37,7 +37,7 @@ const ambient = img => `<img class="ambient" src="${smallPhoto(img)}" alt="">`;
 function rangePage(m, machines) {
   const next = machines[(machines.indexOf(m) + 1) % machines.length];
   return `<section class="m-hero dark">${ambient(m.img)}<div class="wrap m-in"><div class="m-copy">
-    ${trail([['All machines', '/#machines']])}<h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire>Send an enquiry</button></div>
+    ${trail([['All machines', '/#machines']])}<h1 tabindex="-1">${esc(m.name)}</h1><p>${esc(m.intro)}</p><button class="cta" type="button" data-enquire><svg class="post" width="20" height="20" aria-hidden="true"><use href="#i-post"/></svg>Send an enquiry</button></div>
     <div class="m-photo"><img src="${photo(m.img)}" alt="${esc(m.name)} made by ${esc(m.maker)}"></div></div></section>
     <section class="m-about"><div class="wrap">${m.uses.trim() ? `<div><h2>Typical uses</h2>${bullets(m.uses)}</div>` : ''}
     <div>${m.makerLogo ? `<img class="maker" src="/${m.makerLogo}" alt="">` : ''}<h2>Made by ${esc(m.maker)}</h2>${m.makerText ? `<p>${esc(m.makerText)}</p>` : ''}</div></div></section>
@@ -52,7 +52,7 @@ function machinePage(m, d) {
   const features = d.features.trim() ? `<div><h2>Key features</h2>${bullets(d.features)}</div>` : '';
   const details = specs.length ? `<div><h2>Specifications</h2><dl>${specs.map(([name, value = '']) => `<div><dt>${esc(name.trim())}</dt><dd>${esc(value.trim())}</dd></div>`).join('')}</dl></div>` : '';
   return `<section class="m-hero dark">${ambient(d.img || m.img)}<div class="wrap m-in"><div class="m-copy">
-    ${trail([['All machines', '/#machines'], [m.name, machinePath(m)]])}<h1 tabindex="-1">${esc(d.name)}</h1><p>${esc(d.text)}</p><button class="cta" type="button" data-enquire="${esc(d.name)}">Send an enquiry</button><p class="made">Made by ${esc(m.maker)}</p></div>
+    ${trail([['All machines', '/#machines'], [m.name, machinePath(m)]])}<h1 tabindex="-1">${esc(d.name)}</h1><p>${esc(d.text)}</p><button class="cta" type="button" data-enquire="${esc(d.name)}"><svg class="post" width="20" height="20" aria-hidden="true"><use href="#i-post"/></svg>Send an enquiry</button><p class="made">Made by ${esc(m.maker)}</p></div>
     ${d.img ? `<div class="m-photo whole"><img src="${photo(d.img)}" alt="${esc(d.name)}"></div>` : `<div class="m-photo"><img src="${photo(m.img)}" alt="${esc(m.name)}"></div>`}</div></section>
     ${about || features || details ? `<section class="m-about"><div class="wrap">${about}${features || details ? `<div class="points">${features}${details}</div>` : ''}</div></section>` : ''}
     ${others.length ? `<section class="band"><div class="wrap"><h2 class="h2">More in this range</h2><p class="lede"><a href="${machinePath(m)}">See all ${esc(m.name.charAt(0).toLowerCase() + m.name.slice(1))}</a></p>${cards(m, others, ' others')}</div></section>` : ''}`;
@@ -65,7 +65,7 @@ const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="
   `<a class="card tile" href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt=""></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
 const storyPage = n => `<div class="story"><article><a class="more" href="/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${label(n)}<img class="story-img" src="${photo(n.img)}" alt="${esc(n.title)}">
-  <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire>Send an enquiry</button></div></article></div>`;
+  <div class="story-body">${n.body.map(p => `<p>${esc(p)}</p>`).join('')}<button class="cta" type="button" data-enquire><svg class="post" width="20" height="20" aria-hidden="true"><use href="#i-post"/></svg>Send an enquiry</button></div></article></div>`;
 
 const missingPage = `<div class="newslist"><div class="wrap missing"><h1 tabindex="-1">We can’t find that page</h1><p>It may have moved, or the machine may no longer be listed.</p><a class="cta second" href="/#machines">See all machines</a></div></div>`;
 
