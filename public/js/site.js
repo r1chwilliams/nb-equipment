@@ -1,6 +1,6 @@
 // Draws the home page from window.CONTENT and runs navigation, page transitions and the enquiry panel.
 import { slider, startBending } from './glass.js';
-import { address, arrow, day, esc, machinePath, mirror, newsPath, pageAt } from './pages.js';
+import { address, arrow, esc, label, machinePath, newsPath, pageAt, photo, smallPhoto } from './pages.js';
 
 const $ = id => document.getElementById(id);
 // Addresses from before each page had its own.
@@ -18,6 +18,10 @@ for (const el of document.querySelectorAll('[data-text]')) {
   const [group, key] = el.dataset.text.split('.');
   el.textContent = TEXT[group][key];
 }
+
+// A heading with several sentences has each on its own line, with the last one underlined.
+const sentences = HOME.heroTitle.split(/(?<=[.!?])\s+/);
+if (sentences.length > 1) $('hero-title').innerHTML = sentences.map((t, i) => `<span${i === sentences.length - 1 ? ' class="mark"' : ''}>${esc(t)}</span>`).join(' ');
 
 const tel = 'tel:' + FOOTER.phone.replace(/[^\d+]/g, '').replace(/^0/, '+44');
 for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; a.textContent = FOOTER.phone; }
@@ -40,20 +44,26 @@ function showNeed(id) {
   const m = MACHINES.find(x => x.id === id);
   for (const b of $('needs').querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', b.dataset.id === id);
   slideNeed($('needs').querySelector('[aria-pressed=true]'));
-  $('matched').innerHTML = `<div class="match swap"><img src="/${m.img}" alt=""><div class="match-t"><strong>${esc(m.name)}</strong>Made by ${esc(m.maker)}</div><a class="cta" href="${machinePath(m)}">See machines ${arrow()}</a></div>`;
+  $('matched').innerHTML = `<a class="card match swap" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt=""></div><div class="match-t"><strong>${esc(m.name)}</strong><span>${esc(m.line)}</span></div><span class="cta second">See machines ${arrow()}</span></a>`;
 }
 
 function showQuote(id) {
   const q = QUOTES.find(x => x.id === id);
   for (const b of $('logos').children) b.setAttribute('aria-pressed', b.dataset.id === id);
-  $('quote').innerHTML = `<figure class="swap"><blockquote>“${esc(q.text)}”</blockquote><figcaption><strong>${esc(q.who)}</strong>${esc(q.role)}</figcaption></figure>`;
+  $('quote').innerHTML = `<figure class="swap"><blockquote${q.text.length > 145 ? ' class="long"' : ''}>“${esc(q.text)}”</blockquote><figcaption><img src="/${q.logo}" alt=""><span><strong>${esc(q.who)}</strong>${esc(q.role)}</span></figcaption></figure>`;
 }
+
+/** Shows the quote before or after the open one. */
+const turn = by => showQuote(QUOTES.at((QUOTES.findIndex(q => q.id === $('logos').querySelector('[aria-pressed=true]').dataset.id) + by) % QUOTES.length).id);
+$('quote-back').addEventListener('click', () => turn(-1));
+$('quote-next').addEventListener('click', () => turn(1));
+document.querySelector('.quote-turn').hidden = QUOTES.length < 2;
 
 $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
 const slideNeed = slider($('needs'));
 $('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
 $('facts').hidden = !HOME.facts.length;
-$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="/${m.img}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="under">${mirror(m.img)}<span class="plate" data-glass><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span><span class="by">${esc(m.maker)}</span><span class="view">View details</span></span></span></a>`).join('');
+$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="tag">${esc(m.maker)}</span><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
 
 // One entry for each manufacturer, apart from NB Equipment itself, and one for each logo. Without a logo, "Magic MP, Italy" is shown as a name and a place.
 const makers = [];
@@ -64,9 +74,9 @@ $('makers').innerHTML = makers.map(m => {
 }).join('');
 $('makers-box').hidden = !makers.length;
 $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.company)} says"><img src="/${q.logo}" alt=""></button>`).join('');
-$('about').innerHTML = [...MACHINES.map(m => m.name), 'Not sure yet'].map(name => `<label><input type="radio" name="machine" value="${esc(name)}" required><span>${esc(name)}</span></label>`).join('');
+$('about').innerHTML = ['Not sure yet', ...MACHINES.map(m => m.name)].map(name => `<option>${esc(name)}</option>`).join('');
 
-$('team').insertAdjacentHTML('beforeend', TEAM.map(p => `<div class="card on-photo"><div class="zoom r28"><img src="/${p.img}" alt="${esc(p.name)}" loading="lazy"></div><div class="plate" data-glass><div class="person">${esc(p.name)}</div><div class="muted">${esc(p.role)}</div></div></div>`).join(''));
+$('portraits').innerHTML = TEAM.map(p => `<div class="card on-photo"><div class="zoom"><img src="${photo(p.img)}" alt="${esc(p.name)}" loading="lazy"></div><div class="plate" data-glass><div class="person">${esc(p.name)}</div><div class="muted">${esc(p.role)}</div></div></div>`).join('');
 
 // A section with nothing in it is left out.
 $('news').hidden = !NEWS.length;
@@ -74,8 +84,8 @@ $('customers').hidden = !QUOTES.length;
 document.querySelector('.finder').hidden = !NEEDS.length;
 
 const lead = NEWS[0];
-if (lead) $('news-lead').innerHTML = `<a class="card lead on-photo" href="${newsPath(lead)}"><div class="zoom r28"><img src="/${lead.img}" alt="" loading="lazy"></div><span class="plate" data-glass>${day(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></span></a>`;
-$('news-side').innerHTML = NEWS.slice(1, 4).map(n => `<a class="card side" href="${newsPath(n)}"><div class="zoom"><img src="/${n.img}" alt="" loading="lazy"></div><span class="txt">${day(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></span></a>`).join('');
+if (lead) $('news-lead').innerHTML = `<a class="card lead" href="${newsPath(lead)}"><div class="zoom"><img src="${photo(lead.img)}" alt="" loading="lazy"></div>${label(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
+$('news-side').innerHTML = NEWS.slice(1, 3).map(n => `<a class="card side" href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt="" loading="lazy"></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('');
 
 const pick = (box, show) => $(box).addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
 pick('needs', showNeed);
@@ -96,6 +106,8 @@ history.replaceState({ step }, '');
 function draw(to) {
   const isHome = to.path === '/';
   home.hidden = !isHome;
+  // The home page already ends with Neil and Chris and how to reach them.
+  $('foot-ask').hidden = isHome;
   page.hidden = isHome;
   page.innerHTML = isHome ? '' : to.html;
   about.content = isHome ? homeAbout : to.about;
@@ -174,7 +186,7 @@ const form = $('enquiry-form'), sent = $('sent');
 function enquire(model = '') {
   closeMenu();
   const { machine } = current;
-  for (const choice of form.elements.machine) choice.checked = Boolean(machine) && choice.value === machine.name;
+  form.elements.machine.value = machine ? machine.name : 'Not sure yet';
   $('model').value = model;
   $('asking').textContent = `You are asking about: ${model}`;
   $('asking').hidden = !model;
@@ -232,6 +244,6 @@ $('skip').addEventListener('click', e => {
 });
 
 draw(current);
-startBending(document.querySelectorAll('.bar-in, .finder, .quote, .cta.clear'));
+startBending(document.querySelectorAll('.bar-in, .finder'));
 if (current.section) place(current);
 if (current.section === 'enquire') enquire();

@@ -57,7 +57,7 @@ function checkSpecs(from, label) {
 
 const HOME = {
   heroTitle: ['Main heading', 90], heroText: ['Opening text', 300], finderTitle: ['Finder heading', 80],
-  makersTitle: ['Manufacturers heading', 80], machinesTitle: ['Machines heading', 80], machinesText: ['Machines text', 400], newsTitle: ['News heading', 80],
+  makersTitle: ['Manufacturers heading', 80], makersText: ['Manufacturers text', 300], machinesTitle: ['Machines heading', 80], machinesText: ['Machines text', 400], newsTitle: ['News heading', 80],
   customersTitle: ['Customer quotes heading', 80], teamTitle: ['Team heading', 80], teamText: ['Team text', 1000],
 };
 
@@ -120,6 +120,7 @@ export function checkContent(input, photoExists) {
     return {
       id,
       title,
+      topic: text(n, 'topic', `${title}: the category`, 30, false),
       date: checkDate(n, title),
       img: image(n, 'img', title),
       short: text(n, 'short', `${title}: the summary`, 300),

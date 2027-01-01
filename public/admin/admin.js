@@ -408,14 +408,15 @@ import { isLink, richEditor } from './editor.js';
       const story = h('textarea', { className: 'long', value: item.body.join('\n\n'), oninput: () => { item.body = story.value.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean); changed(); } });
       return [back('All news'), head(item.title || 'New story'), box('',
         titleField('Headline', 'news', item, 'title', 140),
+        text('Category', item, 'topic', 30, { note: 'Optional. For example: Orders, Installations, Product news or Partnerships.' }),
         h('label', { className: 'fld' }, 'Date', h('small', {}, 'Optional. Shown with the story.'), dateInput(item)),
         text('Summary', item, 'short', 300, { area: true, note: 'One or two sentences, shown on the home page and the news page.' }),
         photo('Photo', item, 'img'),
         h('label', { className: 'fld' }, 'Story', h('small', {}, 'Leave an empty line between paragraphs.'), story))];
     }
     return [
-      head('News', 'The first four stories show on the home page, and the top one is the large one.', button('Add a story', () => add('news', { id: '', title: '', date: today(), img: '', short: '', body: [] }, 'story'), true)),
-      entries(doc.news, n => go('news', n), 'title', 'img', (n, i) => [i === 0 ? 'Main story on the home page' : i < 4 ? 'On the home page' : 'On the news page', n.date && niceDate(n.date)].filter(Boolean).join(' · '), { onremove: n => dropLinks('#/news/' + n.id) }),
+      head('News', 'The first three stories show on the home page, and the top one is the large one.', button('Add a story', () => add('news', { id: '', title: '', topic: '', date: today(), img: '', short: '', body: [] }, 'story'), true)),
+      entries(doc.news, n => go('news', n), 'title', 'img', (n, i) => [i === 0 ? 'Main story on the home page' : i < 3 ? 'On the home page' : 'On the news page', n.date && niceDate(n.date)].filter(Boolean).join(' · '), { onremove: n => dropLinks('#/news/' + n.id) }),
     ];
   }
 
@@ -471,11 +472,11 @@ import { isLink, richEditor } from './editor.js';
 
   const homeView = () => [
     head('Home page', 'The words on the home page, from top to bottom.'),
-    box('Opening', text('Main heading', doc.home, 'heroTitle', 90), text('Text', doc.home, 'heroText', 300, { area: true })),
+    box('Opening', text('Main heading', doc.home, 'heroTitle', 90, { note: 'If it has more than one sentence, each goes on its own line and the last is underlined in red.' }), text('Text', doc.home, 'heroText', 300, { area: true })),
     box('Machine finder', text('Heading', doc.home, 'finderTitle', 80),
       parts(doc.needs, 'button', n => [text('Button text', n, 'label', 40), select('Shows this range', rangeOptions(), n.machine, v => { n.machine = v; })], () => ({ label: '', machine: doc.machines[0].id }), 12)),
     box('Reasons to choose you', parts(doc.home.facts, 'reason', f => [text('Heading', f, 'title', 60), text('Text', f, 'text', 200, { area: true })], () => ({ title: '', text: '' }), 4, true)),
-    box('Manufacturers', h('p', { className: 'hint' }, 'The names and logos come from each machine range.'), text('Heading', doc.home, 'makersTitle', 80)),
+    box('Manufacturers', h('p', { className: 'hint' }, 'The names and logos come from each machine range.'), text('Heading', doc.home, 'makersTitle', 80), text('Text', doc.home, 'makersText', 300, { area: true })),
     box('Machines', text('Heading', doc.home, 'machinesTitle', 80), text('Text', doc.home, 'machinesText', 400, { area: true })),
     box('News', text('Heading', doc.home, 'newsTitle', 80)),
     box('Customer quotes', text('Heading', doc.home, 'customersTitle', 80)),

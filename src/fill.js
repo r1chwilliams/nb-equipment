@@ -2,7 +2,7 @@ import { newId } from '../public/js/pages.js';
 
 // Content published before a field was added does not have it. This fills those gaps from the starting content.
 export function fillGaps(content, starting) {
-  return { ...content, privacy: content.privacy ?? starting.privacy, home: { ...starting.home, ...content.home }, machines: content.machines.map(m => fillRange(m, starting.machines.find(x => x.id === m.id))) };
+  return { ...content, privacy: content.privacy ?? starting.privacy, home: { ...starting.home, ...content.home }, news: content.news.map(n => ({ ...n, topic: n.topic ?? starting.news.find(x => x.id === n.id)?.topic ?? '' })), machines: content.machines.map(m => fillRange(m, starting.machines.find(x => x.id === m.id))) };
 }
 
 function fillRange(range, from) {
@@ -16,7 +16,7 @@ function fillRange(range, from) {
 
 /* ---------- One-time updates for content that was published before a change to the website ---------- */
 
-export const LEVEL = 4;
+export const LEVEL = 5;
 
 /** Brings in new wording where the old wording was never edited, and adds new entries. Edited text is kept. */
 export function upgrade(content, starting, level) {
@@ -24,6 +24,7 @@ export function upgrade(content, starting, level) {
   if (level < 2) designReview(next, starting);
   if (level < 3) machinePages(next, starting);
   if (level < 4) privacyPage(next);
+  if (level < 5) editorial(next, starting);
   return next;
 }
 
@@ -81,4 +82,13 @@ function privacyPage(next) {
   const own = l => (/^https?:\/\/(www\.)?nbequipment\.co\.uk\/privacy-policy\.html$/i.test(l.link) ? { ...l, link: '#/privacy-policy' } : l);
   next.menu = next.menu.map(own);
   next.footer = { ...next.footer, links: next.footer.links.map(own) };
+}
+
+// Level 5: the design review of January 2027. The dates are the ones the stories had on the website before this one.
+function editorial(next, starting) {
+  refresh(next.home, starting.home, {
+    heroTitle: 'Specialist machinery and equipment for the packaging and printing industries.',
+    heroText: 'We help UK companies make, print and pack, with machines from established European manufacturers and a family team that stays involved after installation.',
+  });
+  for (const story of next.news) if (!story.date) story.date = starting.news.find(x => x.id === story.id && x.title === story.title)?.date ?? '';
 }
