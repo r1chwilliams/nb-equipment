@@ -76,7 +76,7 @@ function showNeed(id) {
   const chosen = $('needs').querySelector('[aria-pressed=true]');
   slideNeed(chosen);
   reveal($('needs'), chosen);
-  $('matched').innerHTML = `<a class="card match swap" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt=""></div><div class="match-t"><strong>${esc(m.name)}</strong><span>${esc(m.line)}</span></div><span class="cta second">See machines ${arrow()}</span></a>`;
+  $('matched').innerHTML = `<a class="card match pane swap" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt=""></div><div class="match-t"><strong>${esc(m.name)}</strong><span>${esc(m.line)}</span></div><span class="cta second">See machines ${arrow()}</span></a>`;
 }
 
 function showQuote(id) {
@@ -97,16 +97,16 @@ document.querySelector('.quote-turn').hidden = QUOTES.length < 2;
 
 $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
 const slideNeed = slider($('needs'));
-$('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
+$('facts').innerHTML = HOME.facts.map(f => `<li class="pane"><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
 $('facts').hidden = !HOME.facts.length;
-$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
+$('ranges').innerHTML = MACHINES.map(m => `<a class="card range pane" data-glass href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
 
 // One entry for each manufacturer, apart from NB Equipment itself, and one for each logo. Without a logo, "Magic MP, Italy" is shown as a name and a place.
 const makers = [];
 for (const m of MACHINES) if (!/^NB Equipment\b/i.test(m.maker) && !makers.some(x => x.maker === m.maker || (m.makerLogo && x.makerLogo === m.makerLogo))) makers.push(m);
 $('makers').innerHTML = makers.map(m => {
   const [name, ...rest] = m.maker.split(', ');
-  return `<li><a href="${machinePath(m)}" aria-label="${esc(m.maker)}: ${esc(m.name)}">${m.makerLogo ? `<img src="/${m.makerLogo}" alt="">` : `<strong>${esc(name)}</strong>${esc(rest.join(', '))}`}</a></li>`;
+  return `<li><a class="pane" data-glass href="${machinePath(m)}" aria-label="${esc(m.maker)}: ${esc(m.name)}">${m.makerLogo ? `<img src="/${m.makerLogo}" alt="">` : `<strong>${esc(name)}</strong>${esc(rest.join(', '))}`}</a></li>`;
 }).join('');
 $('makers-box').hidden = !makers.length;
 $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.company)} says"><img src="/${q.logo}" alt=""></button>`).join('');
@@ -120,8 +120,8 @@ $('customers').hidden = !QUOTES.length;
 document.querySelector('.finder').hidden = !NEEDS.length;
 
 const lead = NEWS[0];
-if (lead) $('news-lead').innerHTML = `<a class="card lead" href="${newsPath(lead)}"><div class="zoom"><img src="${photo(lead.img)}" alt="" loading="lazy"></div>${label(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
-$('news-side').innerHTML = NEWS.slice(1, 3).map(n => `<a class="card side" href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt="" loading="lazy"></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('');
+if (lead) $('news-lead').innerHTML = `<a class="card lead pane" data-glass href="${newsPath(lead)}"><div class="zoom"><img src="${photo(lead.img)}" alt="" loading="lazy"></div>${label(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
+$('news-side').innerHTML = NEWS.slice(1, 3).map(n => `<a class="card side pane" data-glass href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt="" loading="lazy"></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('');
 
 const pick = (box, show) => $(box).addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
 pick('needs', showNeed);
@@ -298,6 +298,6 @@ $('skip').addEventListener('click', e => {
 });
 
 draw(current);
-startBending(document.querySelectorAll('.bar-in, .finder'));
+startBending(document.querySelectorAll('.bar-in, .finder, .facts .pane, .makers .pane'));
 if (current.section) place(current);
 if (current.section === 'enquire') enquire();
