@@ -1,4 +1,4 @@
-// Liquid glass: bends what is behind a panel's edges, moves the light with the pointer, and slides the pill between choices.
+// Liquid glass: bends what is behind a panel's edges, moves the light with the pointer or a finger, and slides the pill between choices.
 // css/site.css draws the glass itself. Without this file it still works as frosted glass.
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,16 +73,39 @@ export function startBending(elements) {
 
 /* ---------- Light that follows the pointer ---------- */
 
-let lit;
+// A button on a panel is lit as well as the panel
+const lit = new Map();
 document.addEventListener('pointermove', e => {
-  const glass = e.target.closest?.('[data-glass]');
-  if (lit && lit !== glass) for (const name of ['--mx', '--my', '--angle']) lit.style.removeProperty(name);
-  lit = glass;
-  if (!glass || still()) return;
-  const box = glass.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
-  glass.style.setProperty('--mx', x + 'px');
-  glass.style.setProperty('--my', y + 'px');
-  glass.style.setProperty('--angle', Math.atan2(y - box.height / 2, x - box.width / 2) * 180 / Math.PI - 90 + 'deg');
+  for (const kind of ['[data-glass]', '.cta']) {
+    const glass = e.target.closest?.(kind), before = lit.get(kind);
+    if (before && before !== glass) for (const name of ['--mx', '--my', '--angle']) before.style.removeProperty(name);
+    lit.set(kind, glass);
+    if (!glass || still()) continue;
+    const box = glass.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    glass.style.setProperty('--mx', x + 'px');
+    glass.style.setProperty('--my', y + 'px');
+    glass.style.setProperty('--angle', Math.atan2(y - box.height / 2, x - box.width / 2) * 180 / Math.PI - 90 + 'deg');
+  }
+}, { passive: true });
+
+/* ---------- Buttons swell and light up under a finger or the pointer ---------- */
+
+let pressed, since;
+document.addEventListener('pointerdown', e => {
+  const button = e.target.closest?.('.cta,.chip,.quote-turn .go');
+  if (!button || button.disabled || still()) return;
+  const box = button.getBoundingClientRect();
+  button.style.setProperty('--px', e.clientX - box.left + 'px');
+  button.style.setProperty('--py', e.clientY - box.top + 'px');
+  button.classList.add('press');
+  pressed = button;
+  since = e.timeStamp;
+}, { passive: true });
+// A quick tap still shows for a moment
+for (const end of ['pointerup', 'pointercancel']) document.addEventListener(end, e => {
+  const button = pressed;
+  pressed = null;
+  if (button) setTimeout(() => button.classList.remove('press'), Math.max(0, 200 - (e.timeStamp - since)));
 }, { passive: true });
 
 /* ---------- The pill that slides between choices ---------- */
