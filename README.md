@@ -19,6 +19,8 @@ It runs on Cloudflare Workers. The website is plain HTML, CSS and JavaScript wit
 | `src/` | The server part: sign-in, checks, published content, uploaded photos, enquiries, and sending machine, news and privacy policy pages complete |
 | `wrangler.jsonc` | Cloudflare settings |
 
+On phones and tablets the menu is a bar along the bottom with the enquiry button in the middle (`js/site.js`, "Phones and tablets"). It shows up to four menu links that have an icon: Machines, Customers, News and Our team. Anything else added to the menu in the admin site brings back the menu button at the top, which lists everything.
+
 ## Putting it online
 
 In Cloudflare, the `nb-equipment` Worker is connected to this repository. Under **Settings > Build**, the production branch must be `main`, and the deploy command `npx wrangler deploy`. Each change to `main` then goes live by itself.

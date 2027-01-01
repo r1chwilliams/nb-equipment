@@ -32,6 +32,33 @@ const slideMenu = slider($('links'));
 for (const type of ['pointerover', 'focusin']) $('links').addEventListener(type, e => { const link = e.target.closest('a'); if (link) slideMenu(link); });
 for (const type of ['pointerleave', 'focusout']) $('links').addEventListener(type, () => slideMenu(null));
 menu.innerHTML = menuLinks + `<a class="navl" href="${esc(tel)}">Call ${esc(FOOTER.phone)}</a>`;
+
+// Phones and tablets have a bar along the bottom, with the enquiry button in the middle. It has room for four links that we have an icon for.
+// If the menu has anything else in it, the menu button stays at the top as well.
+const ICONS = { '/#machines': 'machines', '/#customers': 'customers', '/#news': 'news', '/news': 'news', '/#people': 'people' };
+const tabs = $('tabs');
+const tabLinks = MENU.filter(l => ICONS[address(l.link)]).slice(0, 4);
+const tabItems = tabLinks.map(l => `<a class="tab" href="${esc(address(l.link))}"><svg aria-hidden="true"><use href="#i-${ICONS[address(l.link)]}"/></svg>${esc(l.label)}</a>`);
+tabItems.splice(Math.ceil(tabItems.length / 2), 0, '<button class="tab cta" type="button" data-enquire aria-label="Enquire: send an enquiry"><svg class="send-i" aria-hidden="true"><use href="#i-send"/></svg>Enquire</button>');
+tabs.innerHTML = tabItems.join('');
+const slideTab = slider(tabs);
+bar.classList.toggle('more-menu', tabLinks.length < MENU.length);
+$('call').href = tel;
+$('call').setAttribute('aria-label', `Call ${FOOTER.phone}`);
+
+/** Marks the part of the website being looked at, or none. */
+function markTab(name) {
+  const tab = name && [...tabs.querySelectorAll('a')].find(a => ICONS[a.getAttribute('href')] === name);
+  for (const a of tabs.querySelectorAll('a')) { a.classList.toggle('on', a === tab); if (a === tab) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+  slideTab(tab || null);
+}
+const inView = new Set();
+const watch = new IntersectionObserver(changes => {
+  for (const c of changes) inView[c.isIntersecting ? 'add' : 'delete'](c.target.id);
+  if (!home.hidden) markTab([...inView].at(-1));
+}, { rootMargin: '-50% 0px -50% 0px' });
+for (const id of ['machines', 'customers', 'news', 'people']) watch.observe($(id));
+
 const items = links => links.map(l => `<li><a href="${esc(address(l.link))}">${esc(l.label)}</a></li>`).join('');
 $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#' + machinePath(m) })));
 $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
@@ -40,16 +67,25 @@ $('foot-more').hidden = !FOOTER.links.length;
 
 /* ---------- Home page ---------- */
 
+/** On a phone the choices are in a row that slides, so bring the chosen one to the middle. */
+const reveal = (box, el) => box.scrollTo({ left: el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2, behavior: still() ? 'instant' : 'smooth' });
+
 function showNeed(id) {
   const m = MACHINES.find(x => x.id === id);
   for (const b of $('needs').querySelectorAll('[data-id]')) b.setAttribute('aria-pressed', b.dataset.id === id);
-  slideNeed($('needs').querySelector('[aria-pressed=true]'));
-  $('matched').innerHTML = `<a class="card match swap" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt=""></div><div class="match-t"><strong>${esc(m.name)}</strong><span>${esc(m.line)}</span></div><span class="cta second">See machines ${arrow()}</span></a>`;
+  const chosen = $('needs').querySelector('[aria-pressed=true]');
+  slideNeed(chosen);
+  reveal($('needs'), chosen);
+  $('matched').innerHTML = `<a class="card match pane swap" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt=""></div><div class="match-t"><strong>${esc(m.name)}</strong><span>${esc(m.line)}</span></div><span class="cta second">See machines ${arrow()}</span></a>`;
 }
 
 function showQuote(id) {
   const q = QUOTES.find(x => x.id === id);
-  for (const b of $('logos').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+  const box = $('logos');
+  for (const b of box.children) {
+    b.setAttribute('aria-pressed', b.dataset.id === id);
+    if (b.dataset.id === id) reveal(box, b);
+  }
   $('quote').innerHTML = `<figure class="swap"><blockquote${q.text.length > 145 ? ' class="long"' : ''}>“${esc(q.text)}”</blockquote><figcaption><img src="/${q.logo}" alt=""><span><strong>${esc(q.who)}</strong>${esc(q.role)}</span></figcaption></figure>`;
 }
 
@@ -61,16 +97,16 @@ document.querySelector('.quote-turn').hidden = QUOTES.length < 2;
 
 $('needs').innerHTML = NEEDS.map(n => `<button class="chip" type="button" data-id="${n.machine}">${esc(n.label)}</button>`).join('');
 const slideNeed = slider($('needs'));
-$('facts').innerHTML = HOME.facts.map(f => `<li><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
+$('facts').innerHTML = HOME.facts.map(f => `<li class="pane"><strong>${esc(f.title)}</strong>${esc(f.text)}</li>`).join('');
 $('facts').hidden = !HOME.facts.length;
-$('ranges').innerHTML = MACHINES.map(m => `<a class="card range" href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
+$('ranges').innerHTML = MACHINES.map(m => `<a class="card range pane" data-glass href="${machinePath(m)}"><div class="zoom"><img src="${smallPhoto(m.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div><span class="body"><span class="t">${esc(m.name)}</span><span class="s">${esc(m.line)}</span></span></a>`).join('');
 
 // One entry for each manufacturer, apart from NB Equipment itself, and one for each logo. Without a logo, "Magic MP, Italy" is shown as a name and a place.
 const makers = [];
 for (const m of MACHINES) if (!/^NB Equipment\b/i.test(m.maker) && !makers.some(x => x.maker === m.maker || (m.makerLogo && x.makerLogo === m.makerLogo))) makers.push(m);
 $('makers').innerHTML = makers.map(m => {
   const [name, ...rest] = m.maker.split(', ');
-  return `<li><a href="${machinePath(m)}" aria-label="${esc(m.maker)}: ${esc(m.name)}">${m.makerLogo ? `<img src="/${m.makerLogo}" alt="">` : `<strong>${esc(name)}</strong>${esc(rest.join(', '))}`}</a></li>`;
+  return `<li><a class="pane" data-glass href="${machinePath(m)}" aria-label="${esc(m.maker)}: ${esc(m.name)}">${m.makerLogo ? `<img src="/${m.makerLogo}" alt="">` : `<strong>${esc(name)}</strong>${esc(rest.join(', '))}`}</a></li>`;
 }).join('');
 $('makers-box').hidden = !makers.length;
 $('logos').innerHTML = QUOTES.map(q => `<button class="logo" type="button" data-id="${q.id}" aria-label="Read what ${esc(q.company)} says"><img src="/${q.logo}" alt=""></button>`).join('');
@@ -84,8 +120,8 @@ $('customers').hidden = !QUOTES.length;
 document.querySelector('.finder').hidden = !NEEDS.length;
 
 const lead = NEWS[0];
-if (lead) $('news-lead').innerHTML = `<a class="card lead" href="${newsPath(lead)}"><div class="zoom"><img src="${photo(lead.img)}" alt="" loading="lazy"></div>${label(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
-$('news-side').innerHTML = NEWS.slice(1, 3).map(n => `<a class="card side" href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt="" loading="lazy"></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('');
+if (lead) $('news-lead').innerHTML = `<a class="card lead pane" data-glass href="${newsPath(lead)}"><div class="zoom"><img src="${photo(lead.img)}" alt="" loading="lazy"></div>${label(lead)}<span class="t">${esc(lead.title)}</span><span class="s">${esc(lead.short)}</span></a>`;
+$('news-side').innerHTML = NEWS.slice(1, 3).map(n => `<a class="card side pane" data-glass href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt="" loading="lazy"></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('');
 
 const pick = (box, show) => $(box).addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) show(b.dataset.id); });
 pick('needs', showNeed);
@@ -112,6 +148,7 @@ function draw(to) {
   page.innerHTML = isHome ? '' : to.html;
   about.content = isHome ? homeAbout : to.about;
   document.querySelector('link[rel=canonical]').href = to.path;
+  if (!isHome) markTab(to.path.match(/^\/(machines|news)\b/)?.[1]);
   document.title = isHome ? homeTitle : to.title + ' | NB Equipment';
 }
 
@@ -144,12 +181,13 @@ function show(to, { link, y } = {}) {
     photo.style.viewTransitionName = 'hero';
   }
   bar.style.viewTransitionName = 'nav';
+  tabs.style.viewTransitionName = 'tabs';
   const t = document.startViewTransition(() => {
     if (photo) photo.style.viewTransitionName = '';
     change();
   });
   t.ready.catch(() => {});
-  t.finished.finally(() => { bar.style.viewTransitionName = ''; });
+  t.finished.finally(() => { bar.style.viewTransitionName = tabs.style.viewTransitionName = ''; });
 }
 
 // Back, forward, and an address typed with a different section
@@ -209,6 +247,22 @@ document.addEventListener('click', e => {
 $('close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
 
+// On a phone the panel can be pulled down to close it.
+const sheet = dialog.querySelector('.sheet'), head = dialog.querySelector('.sheet-head');
+let from = null;
+head.addEventListener('pointerdown', e => {
+  if (e.target.closest('button') || !matchMedia('(max-width: 600px)').matches) return;
+  from = e.clientY;
+  head.setPointerCapture(e.pointerId);
+});
+head.addEventListener('pointermove', e => { if (from !== null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - from)}px)`; });
+for (const end of ['pointerup', 'pointercancel']) head.addEventListener(end, e => {
+  if (from === null) return;
+  if (end === 'pointerup' && e.clientY - from > 90) dialog.close();
+  from = null;
+  sheet.style.transform = '';
+});
+
 // The model only makes sense with its own range.
 $('about').addEventListener('change', () => { $('model').value = ''; $('asking').hidden = true; });
 $('done').addEventListener('click', () => dialog.close());
@@ -244,6 +298,6 @@ $('skip').addEventListener('click', e => {
 });
 
 draw(current);
-startBending(document.querySelectorAll('.bar-in, .finder'));
+startBending(document.querySelectorAll('.bar-in, .finder, .facts .pane, .makers .pane, .range, .lead, .side'));
 if (current.section) place(current);
 if (current.section === 'enquire') enquire();

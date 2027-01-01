@@ -69,6 +69,27 @@ export function startBending(elements) {
     }
   });
   for (const el of elements) sizes.observe(el);
+
+  // If scrolling isn't smooth on this computer, only the menu bar keeps its bent edge. The rest stay as frosted glass.
+  const gaps = [];
+  let last = 0;
+  const time = now => {
+    if (last && now - last < 400) gaps.push(now - last);
+    last = now;
+    if (gaps.length < 20) return;
+    removeEventListener('scroll', start);
+    if (gaps.sort((a, b) => a - b)[10] < 24) return;
+    sizes.disconnect();
+    for (const timer of waiting.values()) clearTimeout(timer);
+    for (const el of [...elements].slice(1)) el.style.removeProperty('--lens');
+  };
+  let waitingForFrame = false;
+  const start = () => {
+    if (waitingForFrame) return;
+    waitingForFrame = true;
+    requestAnimationFrame(now => { waitingForFrame = false; time(now); });
+  };
+  addEventListener('scroll', start, { passive: true });
 }
 
 /* ---------- Light that follows the pointer ---------- */
