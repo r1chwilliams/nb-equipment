@@ -41,8 +41,12 @@ a{color:var(--main)}a:hover{color:var(--main-hover)}
 /* Cards are panes of clear glass: thinly tinted, with a bright rim and a visible thickness. The coloured circles behind them, like those in the logo, blur where a pane covers them. js/site.js and js/pages.js put .pane on them. */
 .pane{position:relative;border-radius:30px;background:radial-gradient(50% 34% at 88% 104%,rgba(255,255,255,.8),transparent),radial-gradient(360px circle at var(--mx,14%) var(--my,0%),rgba(255,255,255,.5),transparent 70%),linear-gradient(160deg,rgba(255,255,255,var(--clear,.66)),rgba(255,255,255,calc(var(--clear,.66) - .16)));-webkit-backdrop-filter:blur(7px) saturate(170%);backdrop-filter:blur(7px) var(--lens,) saturate(170%);box-shadow:var(--edge),var(--float);transition:transform .5s var(--ease),box-shadow .4s}
 /* A little less clear where there is small crimson text */
-.models li,.lead,.side,.tile{--clear:.86}
-.range,.models li,.lead,.side,.tile,.match{padding:10px}
+.models li{--clear:.86}
+/* The machine ranges and news are on the clearest glass: hardly any tint, a hairline rim bright at the top left and bottom right, and a bent edge. --under is the paler tint behind the words, which keeps them easy to read. */
+.range,.lead,.side,.tile{--under:.26;background:linear-gradient(var(--way,180deg),transparent var(--from,34%),rgba(255,255,255,var(--under)) calc(var(--from,34%) + 22%)),linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.14) 50%,rgba(255,255,255,.34));-webkit-backdrop-filter:blur(3px) saturate(180%);backdrop-filter:blur(3px) var(--lens,) saturate(180%);box-shadow:inset 0 0 0 1px rgba(23,59,89,.15),inset 0 0 16px -3px rgba(34,82,122,.32),0 18px 36px -30px rgba(23,59,89,.5)}
+.lead,.side,.tile{--under:.8}
+.range::before,.lead::before,.side::before,.tile::before{padding:1.25px;background:linear-gradient(var(--angle,135deg),#fff,rgba(255,255,255,.3) 22%,rgba(255,255,255,.1) 60%,#fff)}
+.models li,.match{padding:10px}.range,.lead,.side,.tile{padding:13px}
 .range .zoom,.models .zoom,.lead .zoom,.side .zoom,.tile .zoom,.match .zoom{border-radius:21px}
 /* Photos lie under glass too */
 .zoom{position:relative}.zoom::after{box-shadow:none}
@@ -52,7 +56,7 @@ radial-gradient(circle at 50% 50%,rgba(34,82,122,.58),rgba(34,82,122,.28) 69%,tr
 radial-gradient(circle at 50% 50%,rgba(204,0,51,.4),rgba(204,0,51,.16) 69%,transparent 70%) var(--ox,49%) 62%/min(210px,42vw) min(210px,42vw),
 radial-gradient(circle at 50% 50%,rgba(34,82,122,.5),rgba(34,82,122,.2) 69%,transparent 70%) 99% 92%/min(380px,70vw) min(380px,70vw),
 radial-gradient(circle at 50% 50%,rgba(92,136,170,.55),rgba(92,136,170,.22) 69%,transparent 70%) 84% 0/min(190px,40vw) min(190px,40vw);background-repeat:no-repeat}.facts.orbs::before{inset:-130px -60px}.news-grid.orbs{--ox:68%}
-@media(hover:hover){a.pane:hover,.models .pane:hover{transform:translateY(-4px);box-shadow:var(--edge),0 34px 54px -30px rgba(23,59,89,.6)}}
+@media(hover:hover){a.pane:hover,.models .pane:hover{transform:translateY(-4px)}.makers .pane:hover,.models .pane:hover{box-shadow:var(--edge),0 34px 54px -30px rgba(23,59,89,.6)}}
 
 /* Links that look like cards, rows and buttons */
 a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-decoration:none}
@@ -251,7 +255,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .chips,.logos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--out)*-1);padding:6px var(--out) 18px}.chips{--out:22px;margin-top:-6px;margin-bottom:-18px}.chip{flex:none;min-height:48px;padding:0 18px;font-size:16px}.makers ul{grid-template-columns:repeat(2,1fr)}.makers strong{font-size:26px}
 .ranges{gap:14px}.range .t{font-size:17px}.range .s{display:none}.range .body{padding:12px 8px 10px}.range .go{display:none}.range,.side,.tile{border-radius:26px}.range .zoom,.side .zoom,.tile .zoom{border-radius:19px}.range .zoom img{aspect-ratio:1}
 /* The smaller news stories are rows, with the photo on the left */
-.news-side{grid-template-columns:1fr}.nb .side{display:grid;grid-template-columns:112px 1fr;column-gap:4px;align-content:center;align-items:center}.side .zoom{grid-row:1/3}.side .zoom img{aspect-ratio:1}.side .s{display:none}.side .t{font-size:18px;align-self:start}.nb .side .t{margin-bottom:8px}.side .label{align-self:end}
+.news-side{grid-template-columns:1fr}.nb .side{--way:90deg;--from:14%;--under:.92;display:grid;grid-template-columns:112px 1fr;column-gap:4px;align-content:center;align-items:center}.side .zoom{grid-row:1/3}.side .zoom img{aspect-ratio:1}.side .s{display:none}.side .t{font-size:18px;align-self:start}.nb .side .t{margin-bottom:8px}.side .label{align-self:end}
 .customers blockquote{text-indent:0;padding-left:0}.customers{margin:0 10px;border-radius:36px;padding-left:22px;padding-right:22px}.logos{--out:22px}.logo{flex:0 0 112px;height:68px;padding:12px}.portraits{grid-template-columns:1fr 1fr;gap:12px}.on-photo .plate{left:6px;right:6px;bottom:6px;padding:10px 12px}.person{font-size:18px}.portraits .muted{font-size:14px}
 
 .brand{gap:10px;font-size:18px}.brand img{height:34px}.bar-in{padding-left:16px}.bar.more-menu .call span{display:none}.bar.more-menu .call{padding:0 11px}
@@ -261,8 +265,8 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 /* Other machines in a range slide sideways on a phone */
 @media(max-width:600px){.others{display:flex;gap:14px;margin:0 -24px -36px;padding:6px 24px 44px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:24px}.others li{flex:0 0 78%;scroll-snap-align:start}}
 /* Solid panels for browsers without glass, and for people who ask for less transparency */
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.pane{background:rgba(255,255,255,.94)}.logo{background:#fff}.cta.second,.nb .pill{--see:1}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.orbs::before{display:none}.customers figure{background:var(--dark)}.pane,.chip,.call,.close{background:#fff;box-shadow:inset 0 0 0 1px var(--blue)}.nb .dark .cta:not(.second,.clear){--tone:204,0,51}.nb .cta,.nb .pill{--see:1;background:rgb(var(--tone));box-shadow:none}.nb .cta.second,.nb .chips .pill{--tone:23,59,89}.nb .cta.clear{--tone:23,33,43}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.nb .pane{background:rgba(255,255,255,.94)}.logo{background:#fff}.cta.second,.nb .pill{--see:1}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.orbs::before{display:none}.customers figure{background:var(--dark)}.nb .pane,.chip,.call,.close{background:#fff;box-shadow:inset 0 0 0 1px var(--blue)}.nb .dark .cta:not(.second,.clear){--tone:204,0,51}.nb .cta,.nb .pill{--see:1;background:rgb(var(--tone));box-shadow:none}.nb .cta.second,.nb .chips .pill{--tone:23,59,89}.nb .cta.clear{--tone:23,33,43}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
 @media(prefers-reduced-motion:reduce){.nb *,.nb{animation:none!important;transition:none!important}}
 
 /* Section links glide on the home page */

@@ -298,6 +298,6 @@ $('skip').addEventListener('click', e => {
 });
 
 draw(current);
-startBending(document.querySelectorAll('.bar-in, .finder, .facts .pane, .makers .pane'));
+startBending(document.querySelectorAll('.bar-in, .finder, .facts .pane, .makers .pane, .range, .lead, .side'));
 if (current.section) place(current);
 if (current.section === 'enquire') enquire();
