@@ -1,6 +1,6 @@
 // Draws the home page from window.CONTENT and runs navigation, page transitions and the enquiry panel.
 import { slider, startBending } from './glass.js';
-import { address, arrow, esc, label, machinePath, newsPath, pageAt, photo, smallPhoto } from './pages.js';
+import { PRIVACY, address, arrow, esc, label, machinePath, newsPath, pageAt, photo, smallPhoto } from './pages.js';
 
 const $ = id => document.getElementById(id);
 // Addresses from before each page had its own.
@@ -62,7 +62,16 @@ for (const id of ['machines', 'customers', 'news', 'people']) watch.observe($(id
 const items = links => links.map(l => `<li><a href="${esc(address(l.link))}">${esc(l.label)}</a></li>`).join('');
 $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#' + machinePath(m) })));
 $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
-$('foot-links').innerHTML = items(FOOTER.links);
+
+// The icon goes by where the link leads, so it stays right if the links are renamed or moved in the admin site. Other links have none.
+const linkIcon = link => {
+  if (address(link) === PRIVACY) return 'privacy';
+  return link.match(/^https?:\/\/(?:[\w-]+\.)*(youtube|linkedin)\.com(?:\/|$)/i)?.[1].toLowerCase() || (/^https?:\/\/youtu\.be\//i.test(link) ? 'youtube' : '');
+};
+$('foot-links').innerHTML = FOOTER.links.map(l => {
+  const icon = linkIcon(l.link);
+  return `<li><a href="${esc(address(l.link))}">${icon ? `<svg aria-hidden="true"><use href="#i-${icon}"/></svg>` : ''}${esc(l.label)}</a></li>`;
+}).join('');
 $('foot-more').hidden = !FOOTER.links.length;
 
 /* ---------- Home page ---------- */
