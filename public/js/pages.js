@@ -28,7 +28,7 @@ const lines = text => text.split('\n').map(l => l.trim()).filter(Boolean);
 const paragraphs = text => text.split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p.trim())}</p>`).join('');
 const bullets = text => `<ul>${lines(text).map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
 
-const cards = (m, models, kind = '') => `<ul class="models${kind || ' orbs'}">${models.map(d => `<li class="pane" data-glass><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="${smallPhoto(d.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div>` : ''}<div class="body"><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p></div></a><button class="ask" type="button" data-enquire="${esc(d.name)}" aria-label="Send an enquiry about ${esc(d.name)}">Send an enquiry</button></li>`).join('')}</ul>`;
+const cards = (m, models, kind = '') => `<ul class="models${kind}">${models.map(d => `<li class="pane" data-glass><a class="card model" href="${machinePath(m, d)}">${d.img ? `<div class="zoom"><img src="${smallPhoto(d.img)}" alt="" loading="lazy"><span class="go">${arrow(20)}</span></div>` : ''}<div class="body"><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p></div></a><button class="ask" type="button" data-enquire="${esc(d.name)}" aria-label="Send an enquiry about ${esc(d.name)}">Send an enquiry</button></li>`).join('')}</ul>`;
 
 const trail = steps => `<nav class="trail" aria-label="You are here"><ol>${steps.map(([label, path]) => `<li><a href="${path}">${esc(label)}</a></li>`).join('')}</ol></nav>`;
 
@@ -62,7 +62,7 @@ function machinePage(m, d) {
 /** The policy's text is HTML that src/rich.js has checked. */
 const policyPage = p => `<div class="story"><article><h1 tabindex="-1">${esc(p.title)}</h1><div class="policy">${p.body.replace(/href="(#[^"]*)"/g, (_, link) => `href="${address(link)}"`)}</div></article></div>`;
 
-const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles orbs">${news.map(n =>
+const newsPage = news => `<div class="newslist"><div class="wrap"><h1 tabindex="-1">News</h1><div class="tiles">${news.map(n =>
   `<a class="card tile pane" data-glass href="${newsPath(n)}"><div class="zoom"><img src="${smallPhoto(n.img)}" alt=""></div>${label(n)}<span class="t">${esc(n.title)}</span><span class="s">${esc(n.short)}</span></a>`).join('')}</div></div></div>`;
 
 const storyPage = n => `<div class="story"><article><a class="more" href="/news">Back to all news</a><h1 tabindex="-1">${esc(n.title)}</h1>${label(n)}<img class="story-img" src="${photo(n.img)}" alt="${esc(n.title)}">
