@@ -51,11 +51,6 @@ a{color:var(--main)}a:hover{color:var(--main-hover)}
 /* Photos lie under glass too */
 .zoom{position:relative}.zoom::after{box-shadow:none}
 .pane .zoom,.portraits .zoom{box-shadow:0 0 0 1px rgba(23,59,89,.12)}
-.orbs{position:relative;isolation:isolate}.orbs::before{content:"";position:absolute;z-index:-1;inset:-70px -60px;pointer-events:none;background:
-radial-gradient(circle at 50% 50%,rgba(34,82,122,.58),rgba(34,82,122,.28) 69%,transparent 70%) 3% 12%/min(300px,58vw) min(300px,58vw),
-radial-gradient(circle at 50% 50%,rgba(204,0,51,.4),rgba(204,0,51,.16) 69%,transparent 70%) var(--ox,49%) 62%/min(210px,42vw) min(210px,42vw),
-radial-gradient(circle at 50% 50%,rgba(34,82,122,.5),rgba(34,82,122,.2) 69%,transparent 70%) 99% 92%/min(380px,70vw) min(380px,70vw),
-radial-gradient(circle at 50% 50%,rgba(92,136,170,.55),rgba(92,136,170,.22) 69%,transparent 70%) 84% 0/min(190px,40vw) min(190px,40vw);background-repeat:no-repeat}.facts.orbs::before{inset:-130px -60px}.news-grid.orbs{--ox:68%}
 @media(hover:hover){a.pane:hover,.models .pane:hover{transform:translateY(-4px)}.makers .pane:hover,.models .pane:hover{box-shadow:var(--edge),0 34px 54px -30px rgba(23,59,89,.6)}}
 
 /* Links that look like cards, rows and buttons */
@@ -67,8 +62,12 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .nb{font-family:var(--body);font-size:17px;line-height:1.55;color:var(--dark);background:var(--grey);overflow-x:clip;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:var(--gap) 24px}
-/* Each section is its own block: pale blue and white take turns, with the dark ones between, and edges are straight. The circles behind the glass stop at the edge of their section. */
+/* Each section is its own block: pale blue and white take turns, with the dark ones between, and edges are straight. The soft circles behind glass are only in the finder panel, so they don't repeat down the page. */
 .tint,.plain{position:relative}.tint{background:radial-gradient(70% 90% at 12% 0,rgba(255,255,255,.55),transparent),#d9e4ed}.plain{background:#fff}.tint:not(.start),.plain{overflow:hidden}
+/* Glass on white needs a fine line to show its edge */
+.plain .pane:not(.lead,.side){box-shadow:inset 0 0 0 1px rgba(23,59,89,.15),inset 0 0 16px -3px rgba(34,82,122,.3),0 18px 36px -30px rgba(23,59,89,.5)}
+/* One broad sweep of blue behind the machine ranges, for their glass to pick up */
+#machines{background:linear-gradient(118deg,#e3ebf2 8%,#b4cbdc 46%,#cfdde8 64%,#e6edf3)}
 .muted{color:var(--soft)}
 .h2{margin:0;font-size:clamp(31px,3.1vw,44px);line-height:1.08;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
 .nb h1:focus,.nb main:focus,.nb .sent:focus{outline:none}
@@ -102,13 +101,13 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 
 /* Light behind the two buttons, so that there is something to see through them */
 .hero-act{position:relative;isolation:isolate}.hero-act::before,.finder::after{content:"";position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat}
-.hero-act::before{inset:-46px -60px -80px;background-image:radial-gradient(circle,rgba(150,186,214,.62),rgba(112,158,194,.34) 69%,transparent 70%),radial-gradient(circle,rgba(226,0,57,.6),rgba(204,0,51,.3) 69%,transparent 70%);background-size:120px 120px,150px 150px;background-position:188px 8px,352px 20px}
+.hero-act::before{inset:-150px -260px;background-image:radial-gradient(closest-side at 50% 54%,rgba(204,0,51,.34),rgba(204,0,51,.2) 38%,rgba(204,0,51,.07) 70%,transparent)}
 .hero .cta{-webkit-backdrop-filter:blur(3px) saturate(170%);backdrop-filter:blur(3px) saturate(170%)}.hero .cta:not(.clear){--tone:255,0,64;--see:.67}.bar .cta{--tone:196,0,47;--see:.84}.hero .cta.clear{--see:.06}
 
 /* Home: the finder lies across the edge between the photo and the page */
 .start{display:flow-root;padding:0 24px var(--gap)}
 .finder{z-index:1;--tint:.7;--blur:22px;margin-top:-116px;border-radius:38px;padding:clamp(22px,3vw,44px);display:grid;grid-template-columns:7fr 5fr;gap:28px clamp(28px,4vw,64px);align-items:start}
-/* The same circles lie inside the panel, behind the choices */
+/* Soft circles in the logo's colours lie inside the panel, behind the choices. This is the only place that has them. */
 .finder::after{inset:0;border-radius:inherit;background-image:radial-gradient(circle,rgba(34,82,122,.5),rgba(34,82,122,.24) 69%,transparent 70%),radial-gradient(circle,rgba(204,0,51,.34),rgba(204,0,51,.15) 69%,transparent 70%),radial-gradient(circle,rgba(72,124,166,.44),rgba(72,124,166,.18) 69%,transparent 70%);background-size:230px 230px,150px 150px,190px 190px;background-position:4% 34%,31% 92%,50% 22%}
 .finder .chip:not([aria-pressed=true]){background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(3px) saturate(170%);backdrop-filter:blur(3px) saturate(170%)}.finder .chip:not([aria-pressed=true]):hover{background:rgba(255,255,255,.6)}
 .finder .pill,.finder .cta.second{--tone:4,36,62;--shine:74,132,176;--see:.7;-webkit-backdrop-filter:blur(3px) saturate(170%);backdrop-filter:blur(3px) saturate(170%)}
@@ -266,7 +265,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 .m-in,.m-about .wrap,.finder,.makers-in,.news-grid,.people-in{grid-template-columns:1fr}.split{grid-template-columns:1fr}.foot-brand,.foot-cols nav:nth-child(2){flex-basis:100%}
 .news-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}.people::before{width:100%;top:auto;height:290px}.people{padding-bottom:44px}}
 @media(min-width:601px) and (max-width:1100px){.hero-shade{background:linear-gradient(rgba(23,33,43,.5),rgba(23,33,43,0) 22%,rgba(23,33,43,0) 62%,rgba(23,33,43,.85)),linear-gradient(90deg,var(--dark) 20%,rgba(23,33,43,.84) 62%,rgba(23,45,67,.3))}}
-@media(max-width:600px){.hero{padding-top:104px;padding-bottom:300px}.hero-copy{gap:20px}.hero h1{font-size:36px}.hero-act::before{background-position:188px 8px,176px 112px}.heroimg{width:100%;object-position:58% 50%}.hero-shade{background:radial-gradient(90% 30% at 100% 88%,rgba(48,79,104,.55),transparent),radial-gradient(70% 30% at 0 62%,rgba(204,0,51,.28),transparent),linear-gradient(rgba(23,33,43,.55),rgba(23,33,43,.76) 18%,rgba(23,33,43,.74) 58%,rgba(23,33,43,.15) 82%)}
+@media(max-width:600px){.hero{padding-top:104px;padding-bottom:300px}.hero-copy{gap:20px}.hero h1{font-size:36px}.heroimg{width:100%;object-position:58% 50%}.hero-shade{background:radial-gradient(90% 30% at 100% 88%,rgba(48,79,104,.55),transparent),radial-gradient(70% 30% at 0 62%,rgba(204,0,51,.28),transparent),linear-gradient(rgba(23,33,43,.55),rgba(23,33,43,.76) 18%,rgba(23,33,43,.74) 58%,rgba(23,33,43,.15) 82%)}
 .finder{margin:-96px -10px 0;border-radius:36px}
 /* Choices slide sideways */
 .chips,.logos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--out)*-1);padding:6px var(--out) 18px}.chips{--out:22px;margin-top:-6px;margin-bottom:-18px}.chip{flex:none;min-height:48px;padding:0 18px;font-size:16px}.makers ul{grid-template-columns:repeat(2,1fr)}.makers strong{font-size:26px}
@@ -284,7 +283,7 @@ a.card,a.card:hover,a.row,a.row:hover,a.more,a.more:hover{color:inherit;text-dec
 @media(max-width:600px){.others{display:flex;gap:14px;margin:0 -24px -36px;padding:6px 24px 44px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:24px}.others li{flex:0 0 78%;scroll-snap-align:start}}
 /* Solid panels for browsers without glass, and for people who ask for less transparency */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.plate{--tint:.96}.nb .pane{background:rgba(255,255,255,.94)}.logo{background:#fff}.cta.second,.nb .pill{--see:1}}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.orbs::before{display:none}.customers figure{background:var(--dark)}.nb .pane,.chip,.call,.close{background:#fff;box-shadow:inset 0 0 0 1px var(--blue)}.nb .dark .cta:not(.second,.clear){--tone:204,0,51}.nb .cta,.nb .pill{--see:1;background:rgb(var(--tone));box-shadow:none}.nb .cta.second,.nb .chips .pill{--tone:23,59,89}.nb .cta.clear{--tone:23,33,43}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass,.plate{--tint:1}.logo,.go{background:#fff}.finder::after,.hero-act::before{display:none}.customers figure{background:var(--dark)}.nb .pane,.chip,.call,.close{background:#fff;box-shadow:inset 0 0 0 1px var(--blue)}.nb .dark .cta:not(.second,.clear){--tone:204,0,51}.nb .cta,.nb .pill{--see:1;background:rgb(var(--tone));box-shadow:none}.nb .cta.second,.nb .chips .pill{--tone:23,59,89}.nb .cta.clear{--tone:23,33,43}.fld input,.fld select,.fld textarea{background:#fff}.ambient{display:none}}
 @media(prefers-reduced-motion:reduce){.nb *,.nb{animation:none!important;transition:none!important}}
 
 /* Section links glide on the home page */
