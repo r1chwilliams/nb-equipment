@@ -515,8 +515,8 @@ import { isLink, richEditor } from './editor.js';
 
   const footerView = () => [
     head('Footer', 'The red and black areas at the bottom of every page. Your machine ranges and menu are listed there for you.'),
-    box('', text('Heading', doc.footer, 'title', 100), text('Phone number', doc.footer, 'phone', 30, { note: 'Also shown at the top of every page.' }), text('Company details', doc.footer, 'company', 300, { area: true })),
-    box('Links', links(doc.footer.links, 'link', 10)),
+    box('', text('Heading', doc.footer, 'title', 100), text('Phone number', doc.footer, 'phone', 30, { note: 'Also shown at the top of every page.' }), text('Company details', doc.footer, 'company', 300, { area: true, note: 'Put the name, the address and the company number on separate lines. The website adds the icons.' })),
+    box('Links', h('p', { className: 'hint' }, 'YouTube and LinkedIn links show as icons, and the privacy policy goes in the bottom line. Other links get their own column.'), links(doc.footer.links, 'link', 10)),
   ];
 
   /** Asks where a link in formatted text goes. Gives back its address, '' to remove the link, or null if nothing was chosen. */

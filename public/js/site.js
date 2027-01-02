@@ -24,7 +24,7 @@ const sentences = HOME.heroTitle.split(/(?<=[.!?])\s+/);
 if (sentences.length > 1) $('hero-title').innerHTML = sentences.map((t, i) => `<span${i === sentences.length - 1 ? ' class="mark"' : ''}>${esc(t)}</span>`).join(' ');
 
 const tel = 'tel:' + FOOTER.phone.replace(/[^\d+]/g, '').replace(/^0/, '+44');
-for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; a.textContent = FOOTER.phone; }
+for (const a of document.querySelectorAll('[data-phone]')) { a.href = tel; (a.querySelector('span') || a).textContent = FOOTER.phone; }
 
 const menuLinks = MENU.map(l => `<a class="navl" href="${esc(address(l.link))}">${esc(l.label)}</a>`).join('');
 $('links').innerHTML = menuLinks;
@@ -63,16 +63,34 @@ const items = links => links.map(l => `<li><a href="${esc(address(l.link))}">${e
 $('foot-machines').innerHTML = items(MACHINES.map(m => ({ label: m.name, link: '#' + machinePath(m) })));
 $('foot-menu').innerHTML = items(MENU.filter(l => l.link !== '#machines'));
 
+// The company details. Beside the logo: the name. Under it: the address with a pin, then the company number with a building.
+// Each is a line in the admin site. Details kept on one line, "Name, address. Company number 123", are split up the same way.
+const details = (FOOTER.company.includes('\n') ? FOOTER.company : FOOTER.company.replace(/,\s+/, '\n').replace(/\.?\s+(?=company (?:number|no)\b)/i, '\n'))
+  .split('\n').map(l => l.trim().replace(/\.$/, '')).filter(Boolean);
+const isNumber = line => /^(?:company|registered|registration|reg)\b.*\d/i.test(line);
+const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const [company = 'NB Equipment', ...rest] = details;
+$('foot-name').innerHTML = `<p class="foot-co">${esc(company)}</p>`;
+const addressLines = rest.filter(l => !isNumber(l)), numberLines = rest.filter(isNumber);
+$('foot-company').innerHTML = addressLines.map((line, i) => `<p class="foot-line">${icon(i ? 'none' : 'place')}<span>${esc(line)}</span></p>`).join('')
+  + numberLines.map(line => `<p class="foot-line">${icon('company')}<span>${esc(line)}</span></p>`).join('');
+$('foot-rights').textContent = `© ${new Date().getFullYear()} ${company}. All rights reserved.`;
+
 // The icon goes by where the link leads, so it stays right if the links are renamed or moved in the admin site. Other links have none.
 const linkIcon = link => {
   if (address(link) === PRIVACY) return 'privacy';
   return link.match(/^https?:\/\/(?:[\w-]+\.)*(youtube|linkedin)\.com(?:\/|$)/i)?.[1].toLowerCase() || (/^https?:\/\/youtu\.be\//i.test(link) ? 'youtube' : '');
 };
-$('foot-links').innerHTML = FOOTER.links.map(l => {
-  const icon = linkIcon(l.link);
-  return `<li><a href="${esc(address(l.link))}">${icon ? `<svg aria-hidden="true"><use href="#i-${icon}"/></svg>` : ''}${esc(l.label)}</a></li>`;
-}).join('');
-$('foot-more').hidden = !FOOTER.links.length;
+// YouTube and LinkedIn are square buttons under the company details, the privacy policy is in the bottom line, and any other links get their own column.
+const footLinks = { social: [], legal: [], links: [] };
+for (const l of FOOTER.links) {
+  const name = linkIcon(l.link), to = esc(address(l.link)), label = esc(l.label);
+  if (!name) footLinks.links.push(`<li><a href="${to}">${label}</a></li>`);
+  else if (name === 'privacy') footLinks.legal.push(`<li><a href="${to}">${icon(name)}${label}</a></li>`);
+  else footLinks.social.push(`<li><a href="${to}" aria-label="${label}" title="${label}">${icon(name)}</a></li>`);
+}
+for (const [part, links] of Object.entries(footLinks)) { $('foot-' + part).innerHTML = links.join(''); $('foot-' + part).hidden = !links.length; }
+$('foot-more').hidden = !footLinks.links.length;
 
 /* ---------- Home page ---------- */
 
